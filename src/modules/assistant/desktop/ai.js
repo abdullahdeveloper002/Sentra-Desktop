@@ -101,7 +101,8 @@ async function ask({ text, history, services, actions }) {
     const r = await actions.perform(action.type, action.value);
     results.push({ label: r.label, ok: r.ok, error: r.error });
   }
-  return { ok: true, reply: String(parsed.reply || "Done."), results };
+  const refused = results.length > 0 && results.every((r) => r.error === "Cancelled");
+  return { ok: true, reply: refused ? "Okay, cancelled." : String(parsed.reply || "Done."), results };
 }
 
 module.exports = { getStatus, ask };

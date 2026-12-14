@@ -1,4 +1,4 @@
-# PC Control Center — with Jarvis
+# Sentra Desktop — with Jarvis
 
 A desktop app (Electron + Next.js) that monitors and controls this Windows laptop.
 Everything runs on the laptop. Your voice is not uploaded anywhere.
@@ -11,7 +11,9 @@ npm start
 ```
 
 `npm start` builds the app and opens it. While changing the code, use `npm run dev`
-(the window updates as you save).
+(the window updates as you save). Only the screens
+update that way: after a change in `electron/` or any `desktop/` folder, press Ctrl + C and
+start it again.
 
 ## Talk to Jarvis
 
@@ -36,8 +38,34 @@ npm start
 | "Jarvis, lock / sleep / restart / shut down" | Power (asks first, except lock) |
 | "Jarvis, empty the recycle bin" | Asks first |
 | "Jarvis, open Notepad and lower the volume" | Two commands at once |
+| "Jarvis, start work mode" | Runs that routine (any routine by its name) |
+| "Jarvis, open my bank" | Opens an app or website you added, by its name |
+| "Jarvis, turn Wi-Fi off" / "turn on dark mode" | Also Bluetooth |
+| "Jarvis, find my CV" | Looks for the file and shows the Files page |
+| "Jarvis, shut down in 30 minutes" | Asks first, warns a minute before (also restart, sleep) |
 
 You can also type any of these.
+
+Jarvis asks **Yes / Cancel** before it does any task you say or type. Buttons you
+click yourself run directly. Turn this off in Settings → This app; risky actions
+(shut down, closing programs, deleting) still ask.
+
+## The pages
+
+| Page | What you do there |
+|---|---|
+| **Routines** | Make "modes": which apps to open, the volume and brightness |
+| **Apps** | Built-in apps, plus **Add** for your own apps and websites |
+| **Files** | Search file names in Desktop, Documents, Downloads, Pictures, Music, Videos |
+| **Notes** | Write, edit, copy and delete notes (delete has Undo) |
+| **Timers** | Count downs, reminders, and shut down / restart / sleep later |
+| **Screenshots** | See, open and delete your screenshots (deleting uses the Recycle Bin) |
+| **Cleanup** | Remove temporary files older than a day, and empty the Recycle Bin |
+| **Settings → Windows** | Wi-Fi, Bluetooth, dark mode, file extensions, hidden files, power plan, screen and sleep times, apps that start with Windows, and a shortcut to every other Windows setting |
+| **Settings → This app** | Start with Windows, keep running by the clock, spoken warnings |
+
+Timers and "later" actions only run while the app is running. Turn on
+**Keep running when I close the window** so they are not lost when you close it.
 
 ## Around the app
 
@@ -84,11 +112,16 @@ src/
     assistant/            Jarvis: voice, sentences, actions, Ollama
     dashboard/            processor, memory, disk, battery
     controls/             power, volume, brightness, media
-    apps/                 apps, folders, websites, search
+    apps/                 apps, folders, websites, search, your own shortcuts
+    routines/             work mode and other routines
+    files/                finding files by name
+    cleanup/              temporary files and Recycle Bin
+    settings/             start with Windows, spoken warnings
+    system/               Windows settings: Wi-Fi, look, power, startup apps
     programs/             running programs
     notes/                notes
-    timers/               timers and reminders
-    screenshot/           screenshots
+    timers/               timers, reminders, shut down later
+    screenshot/           screenshots and their gallery
     palette/              the Ctrl + K search box
   shared/                 sidebar, theme button, design system, small helpers
 ```
@@ -101,8 +134,6 @@ Inside a module:
 | `desktop/` | The PC side (runs in Electron) |
 | `index.js` | Adds the screen to the menu |
 | `*.css` | The module's styles |
-
-Notes, timers and screenshot have no screen of their own; Jarvis uses them.
 
 **To add a feature:** make a folder in `src/modules`. For its PC side, add `desktop/index.js`
 and plug it into `electron/main.js`, and give the screen a function in `electron/preload.js`.

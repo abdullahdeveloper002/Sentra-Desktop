@@ -131,6 +131,18 @@ rule(/^(?:find|locate)(?: me)?(?: my| the| a| an)?(?: file| files| document)?(?:
   return act("find", words, `Looking for ${words}.`);
 });
 
+// Wi-Fi, Bluetooth and dark mode (before the "am I online" rule)
+rule(/^(?:turn|switch) (on|off) (?:the |my )?(wifi|bluetooth)$|^(?:turn|switch) (?:the |my )?(wifi|bluetooth) (on|off)$|^(wifi|bluetooth) (on|off)$/, (m) => {
+  const kind = m[2] || m[3] || m[5];
+  const state = m[1] || m[4] || m[6];
+  return act("radio", `${kind}:${state}`, `${kind === "wifi" ? "Wi-Fi" : "Bluetooth"} is ${state}.`);
+});
+rule(/^(?:turn on|switch to|enable|use) (dark|light) (?:mode|theme)$|^(dark|light) (?:mode|theme)(?: on)?$/, (m) => {
+  const mode = m[1] || m[2];
+  return act("dark", mode === "dark" ? "on" : "off", `Windows is now in ${mode} mode.`);
+});
+rule(/^(?:turn off|disable) dark (?:mode|theme)$/, () => act("dark", "off", "Windows is now in light mode."));
+
 // "shut down in 30 minutes"
 rule(new RegExp(`^(shut ?down|power off|(?:turn|switch) off(?= ${MACHINE})|restart|reboot|sleep|go to sleep)(?: ${MACHINE})? (?:in|after) (.+)$`), (m) => {
   const s = parseDuration(m[2]);

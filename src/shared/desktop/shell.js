@@ -2,9 +2,9 @@
 
 const { execFile } = require("node:child_process");
 
-function run(file, args) {
+function run(file, args, options) {
   return new Promise((resolve, reject) => {
-    execFile(file, args, { windowsHide: true, timeout: 60000 }, (err, stdout) =>
+    execFile(file, args, { windowsHide: true, timeout: 60000, ...options }, (err, stdout) =>
       err ? reject(err) : resolve(stdout)
     );
   });

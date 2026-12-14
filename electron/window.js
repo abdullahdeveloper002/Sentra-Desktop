@@ -39,16 +39,22 @@ function registerAppProtocol() {
 // hidden: start by the clock only. stayInTray: hide instead of closing.
 function createWindow({ hidden = false, stayInTray = () => false } = {}) {
   const dark = nativeTheme.shouldUseDarkColors;
+  // Smaller than the screen: a window that doesn't fit opens maximized, and a
+  // maximized window can't be resized by its edges.
+  const { screen } = require("electron"); // only usable once the app is ready
+  const area = screen.getPrimaryDisplay().workAreaSize;
+  const width = Math.min(1180, Math.round(area.width * 0.88));
+  const height = Math.min(760, Math.round(area.height * 0.88));
   win = new BrowserWindow({
-    width: 1180,
-    height: 760,
-    minWidth: 760,
-    minHeight: 540,
-    title: "PC Control Center",
-    backgroundColor: dark ? "#0c100e" : "#f6f8f7",
+    width,
+    height,
+    minWidth: Math.min(640, width),
+    minHeight: Math.min(440, height),
+    title: "Sentra Desktop",
+    backgroundColor: dark ? "#161618" : "#f6f8f7",
     // no Windows title bar: the app's own top bar holds the window buttons
     titleBarStyle: "hidden",
-    titleBarOverlay: { color: dark ? "#131916" : "#ffffff", symbolColor: dark ? "#e9efeb" : "#111a15", height: 63 },
+    titleBarOverlay: { color: dark ? "#1e1e20" : "#ffffff", symbolColor: dark ? "#ececee" : "#111a15", height: 47 },
     show: false,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -85,7 +91,8 @@ function createWindow({ hidden = false, stayInTray = () => false } = {}) {
 const questions = new Map();
 let nextQuestion = 0;
 
-function confirm(message, detail) {
+// tone "ask" is an everyday question; without it the box looks like a warning
+function confirm(message, detail, tone) {
   if (!win || win.isDestroyed()) return Promise.resolve(false);
   focusWindow();
   const id = ++nextQuestion;
@@ -100,7 +107,7 @@ function confirm(message, detail) {
       resolve(yes);
     }
     questions.set(id, answer);
-    emit({ type: "confirm", id, message, detail });
+    emit({ type: "confirm", id, message, detail, tone });
   });
 }
 
@@ -116,7 +123,7 @@ function cancelConfirms() {
 function setTitleBar(colors) {
   const isColor = (c) => typeof c === "string" && /^(#[0-9a-f]{6}|rgba?\([\d., ]+\))$/i.test(c);
   if (!win || win.isDestroyed() || !isColor(colors?.color) || !isColor(colors?.symbolColor)) return;
-  win.setTitleBarOverlay({ color: colors.color, symbolColor: colors.symbolColor, height: 63 });
+  win.setTitleBarOverlay({ color: colors.color, symbolColor: colors.symbolColor, height: 47 });
 }
 
 // Sends a message to the window (what was heard, a timer alert, the hotkey).

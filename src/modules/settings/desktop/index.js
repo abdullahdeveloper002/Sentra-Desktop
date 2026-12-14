@@ -1,4 +1,5 @@
-// Settings module: starting with Windows, staying in the tray, spoken warnings.
+// Settings module: asking permission, starting with Windows, staying in the tray,
+// spoken warnings.
 
 const { Notification } = require("electron");
 const os = require("node:os");
@@ -7,7 +8,7 @@ const { userStore } = require("../../../shared/desktop/store");
 const { createStartup } = require("./startup");
 const { decide } = require("./warnings");
 
-const DEFAULTS = { keepRunning: false, listenOnStart: false, warnings: { on: true, battery: 20, memory: 90 } };
+const DEFAULTS = { askFirst: true, keepRunning: false, listenOnStart: false, warnings: { on: true, battery: 20, memory: 90 } };
 
 module.exports = function settingsModule({ emit, services }) {
   const store = userStore("settings.json", DEFAULTS);
@@ -26,6 +27,7 @@ module.exports = function settingsModule({ emit, services }) {
     const flag = (value, old) => (typeof value === "boolean" ? value : old);
     const percent = (value, old) => (Number.isInteger(value) && value >= 5 && value <= 99 ? value : old);
     const next = {
+      askFirst: flag(patch?.askFirst, current.askFirst),
       keepRunning: flag(patch?.keepRunning, current.keepRunning),
       listenOnStart: flag(patch?.listenOnStart, current.listenOnStart),
       warnings: {

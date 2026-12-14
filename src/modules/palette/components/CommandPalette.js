@@ -38,7 +38,7 @@ export default function CommandPalette({ pc, pages, notify, onNavigate, onClose 
       group: "Actions",
       label: "Take a screenshot",
       Icon: Camera,
-      run: () => result(pc.command("take a screenshot", []).then((r) => r.results?.[0] ?? { ok: false }), "Screenshot saved in Pictures"),
+      run: () => result(pc.takeShot(), "Screenshot saved in Pictures"),
     },
     ...(routines ?? []).map((r) => ({ group: "Routines", label: `Start ${r.name}`, Icon: Zap, run: () => result(pc.runRoutine(r.id), `${r.name} is on`) })),
     ...(shortcuts ?? []).map((s) => ({ group: "Open app", label: s.name, Icon: s.kind === "website" ? Globe : AppWindow, run: () => result(pc.openShortcut(s.id), `${s.name} opened`) })),

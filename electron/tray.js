@@ -28,7 +28,7 @@ function trayImage(size = 32) {
 
 function createTray({ onOpen, onListen, onQuit }) {
   const tray = new Tray(trayImage());
-  tray.setToolTip("PC Control Center");
+  tray.setToolTip("Sentra Desktop");
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: "Open", click: onOpen },

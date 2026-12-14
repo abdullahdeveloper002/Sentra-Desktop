@@ -1,14 +1,16 @@
 "use client";
 
-// The "are you sure?" box for risky actions. The app asks, this shows the
+// The "are you sure?" box, for Jarvis tasks and for risky actions. The app asks, this shows the
 // question, and only the "Yes" button answers yes: Cancel is focused first and
 // Esc cancels.
 
 import { useEffect, useRef, useState } from "react";
-import { TriangleAlert } from "lucide-react";
+import { ShieldQuestion, TriangleAlert } from "lucide-react";
 
 function ConfirmBox({ request, onAnswer }) {
   const dialog = useRef(null);
+  const everyday = request.tone === "ask"; // a normal task, not a risky one
+  const Icon = everyday ? ShieldQuestion : TriangleAlert;
 
   useEffect(() => {
     if (!dialog.current.open) dialog.current.showModal();
@@ -17,19 +19,19 @@ function ConfirmBox({ request, onAnswer }) {
   return (
     <dialog
       ref={dialog}
-      className="confirm"
+      className={everyday ? "confirm ask" : "confirm"}
       aria-labelledby="confirm-title"
       onCancel={(e) => {
         e.preventDefault();
         onAnswer(false);
       }}
     >
-      <span className="confirm-icon"><TriangleAlert size={20} /></span>
+      <span className="confirm-icon"><Icon size={20} /></span>
       <h2 id="confirm-title">{request.message}</h2>
       <p>{request.detail}</p>
       <div>
         <button className="btn" autoFocus onClick={() => onAnswer(false)}>Cancel</button>
-        <button className="btn solid-danger" onClick={() => onAnswer(true)}>Yes, do it</button>
+        <button className={everyday ? "btn primary" : "btn solid-danger"} onClick={() => onAnswer(true)}>Yes, do it</button>
       </div>
     </dialog>
   );

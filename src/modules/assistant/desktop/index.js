@@ -5,8 +5,8 @@ const { createVoice } = require("./voice");
 const brain = require("./brain");
 const ai = require("./ai");
 
-module.exports = function assistantModule({ emit, services }) {
-  const actions = createActions({ services, emit });
+module.exports = function assistantModule({ emit, confirm, services }) {
+  const actions = createActions({ services, emit, confirm });
   const voice = createVoice({ emit });
 
   return {

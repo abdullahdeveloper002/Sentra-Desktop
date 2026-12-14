@@ -1,4 +1,5 @@
-.page.settings { max-width: 44rem; gap: 0.5rem; }
+.page.settings { max-width: 56rem; gap: 0.5rem; }
+.page.settings .tabs { width: 16rem; max-width: 100%; }
 .page.settings .group-title { margin: 0.5rem 0 0; }
 .page.settings .card { padding: 0.25rem 1.125rem; }
 .pref { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.875rem 0; }

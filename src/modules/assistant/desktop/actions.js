@@ -3,6 +3,7 @@
 // The real work is done by the other modules, passed in as `services`.
 
 const { CLOSE_NAMES } = require("./rules");
+const { question } = require("./ask");
 const { humanizeSeconds } = require("../../../shared/desktop/time");
 
 const JOKES = [
@@ -17,12 +18,17 @@ const JOKES = [
 const HELP =
   "I can open apps, folders and websites, search the web, control volume, brightness and media, " +
   "take screenshots, set timers and reminders, keep notes, find your files, start your routines, " +
-  "report on your system, close programs, and lock, sleep, restart or shut down your laptop, now or later.";
+  "switch Wi-Fi, Bluetooth and dark mode, report on your system, close programs, and lock, sleep, restart or shut down your laptop, now or later.";
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-function createActions({ services, emit }) {
-  const { stats, controls, apps, programs, notes, timers, screenshot, files, routines } = services;
+function createActions({ services, emit, confirm }) {
+  const { stats, controls, apps, programs, notes, timers, screenshot, files, routines, system, settings } = services;
+
+  const names = {
+    routine: (id) => routines.list().find((r) => r.id === id)?.name,
+    shortcut: (id) => apps.shortcuts().find((s) => s.id === id)?.name,
+  };
 
   // ---------- do something ----------
   async function run(type, value) {
@@ -42,6 +48,12 @@ function createActions({ services, emit }) {
         const missed = result.failed?.length ? `${result.name} is on, but I couldn't do: ${result.failed.join(", ")}.` : undefined;
         return { label: result.name ?? "Routine", ...result, reply: missed };
       }
+      case "radio": {
+        const [kind, state] = lower.split(":");
+        return { label: `${kind === "wifi" ? "Wi-Fi" : "Bluetooth"} ${state}`, ...(await system.setRadio(kind, state === "on")) };
+      }
+      case "dark":
+        return { label: `Windows ${lower === "on" ? "dark" : "light"} mode`, ...(await system.setDark(lower === "on")) };
       case "shortcut":
         return { label: "Shortcut", ...(await apps.openShortcut(value)) };
       case "find": {
@@ -95,9 +107,15 @@ function createActions({ services, emit }) {
     }
   }
 
+  // every task goes through here, so this is where permission is asked
   async function perform(type, value) {
     try {
-      return await run(type, String(value ?? "").trim());
+      const wanted = String(value ?? "").trim();
+      const ask = settings.read().askFirst ? question(type, wanted, names) : null;
+      if (ask && !(await confirm(ask.message, ask.detail, "ask"))) {
+        return { label: ask.message.replace(/\?$/, ""), ok: false, error: "Cancelled" };
+      }
+      return await run(type, wanted);
     } catch (err) {
       return { label: type, ok: false, error: err.message };
     }

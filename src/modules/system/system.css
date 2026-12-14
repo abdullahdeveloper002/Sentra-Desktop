@@ -1,0 +1,19 @@
+.also { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
+.pref-text { flex: 1; min-width: 0; }
+.pref-text small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pick.wide { width: 9.5rem; }
+.pref.times { flex-wrap: wrap; }
+.pref.times label > span { display: block; font-size: 0.6875rem; color: var(--muted); margin-bottom: 0.2rem; }
+
+.all-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem; }
+.all-head .field { width: 15rem; max-width: 100%; }
+.grid.settings-links { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.6rem; padding-bottom: 0.5rem; }
+.settings-link {
+  display: flex; align-items: center; gap: 0.7rem; min-width: 0; padding: 0.6rem 0.7rem; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.settings-link:hover { border-color: var(--brand); }
+.settings-link > span:nth-child(2) { flex: 1; min-width: 0; }
+.settings-link b { display: block; font-weight: 500; font-size: 0.8125rem; }
+.settings-link small { display: block; font-size: 0.6875rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.settings-link > svg { flex-shrink: 0; color: var(--muted); }

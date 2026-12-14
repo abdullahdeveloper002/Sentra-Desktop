@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import "@/modules/settings/settings.css";
 import Switch from "@/shared/components/Switch";
 import Dropdown from "@/shared/components/Dropdown";
+import WindowsSettings from "@/modules/system/components/WindowsSettings";
 
+const TABS = [["windows", "Windows"], ["app", "This app"]];
 const percents = (list) => list.map((v) => ({ value: v, label: `${v}%` }));
 
 function Row({ title, text, children }) {
@@ -19,11 +21,13 @@ function Row({ title, text, children }) {
   );
 }
 
-export default function Settings({ pc, notify }) {
+// when this app asks first, how it starts and when it speaks up
+function AppSettings({ pc, notify }) {
   const [settings, setSettings] = useState(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    pc.getSettings().then(setSettings);
+    pc.getSettings().then(setSettings).catch(() => setFailed(true));
   }, [pc]);
 
   async function change(patch) {
@@ -32,13 +36,21 @@ export default function Settings({ pc, notify }) {
     else notify(r.error, true);
   }
 
+  if (failed) return <p className="muted small">Close the app completely and open it again to finish updating.</p>;
   if (!settings) return null;
   const warn = settings.warnings;
 
   return (
-    <div className="page settings">
+    <>
+      <h2 className="group-title">Permission</h2>
+      <section className="card rows">
+        <Row title="Ask me before every task" text="Jarvis waits for your Yes. Risky actions ask even when this is off.">
+          <Switch on={settings.askFirst} label="Ask before every task" onChange={(v) => change({ askFirst: v })} />
+        </Row>
+      </section>
+
       <h2 className="group-title">Startup</h2>
-      <section className="card">
+      <section className="card rows">
         <Row title="Start with Windows" text="Opens quietly by the clock when you sign in.">
           <Switch on={settings.startWithWindows} label="Start with Windows" onChange={(v) => change({ startWithWindows: v })} />
         </Row>
@@ -51,7 +63,7 @@ export default function Settings({ pc, notify }) {
       </section>
 
       <h2 className="group-title">Spoken warnings</h2>
-      <section className="card">
+      <section className="card rows">
         <Row title="Warn me out loud" text="Jarvis speaks and shows a Windows notification.">
           <Switch on={warn.on} label="Spoken warnings" onChange={(v) => change({ warnings: { on: v } })} />
         </Row>
@@ -66,6 +78,32 @@ export default function Settings({ pc, notify }) {
           </>
         )}
       </section>
+    </>
+  );
+}
+
+export default function Settings({ pc, notify, onNavigate }) {
+  const [tab, setTab] = useState(() => (localStorage.getItem("settings.tab") === "app" ? "app" : "windows"));
+
+  return (
+    <div className="page settings">
+      <div className="segmented tabs" role="group" aria-label="Settings">
+        {TABS.map(([value, label]) => (
+          <button
+            key={value}
+            className={tab === value ? "active" : ""}
+            aria-pressed={tab === value}
+            onClick={() => {
+              localStorage.setItem("settings.tab", value);
+              setTab(value);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "windows" ? <WindowsSettings pc={pc} notify={notify} onNavigate={onNavigate} /> : <AppSettings pc={pc} notify={notify} />}
     </div>
   );
 }

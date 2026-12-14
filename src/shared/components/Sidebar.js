@@ -1,12 +1,11 @@
 "use client";
 
-import { MonitorCog, ChevronLeft, ChevronRight } from "lucide-react";
+import { MonitorCog } from "lucide-react";
 
 // The menu on the left. Pages with the same `group` sit together. When
 // `collapsed` it shows icons only, with the names as tooltips.
-// `footer` is whatever should sit at the bottom. Without `onToggle` (small
-// window) there is no expand/collapse button.
-export default function Sidebar({ pages, current, onSelect, footer, collapsed, onToggle }) {
+// `footer` is whatever should sit at the bottom.
+export default function Sidebar({ pages, current, onSelect, footer, collapsed }) {
   const main = pages.filter((p) => p.group !== "bottom");
   const groups = [...new Set(main.map((p) => p.group))];
 
@@ -29,21 +28,7 @@ export default function Sidebar({ pages, current, onSelect, footer, collapsed, o
     <aside className="sidebar">
       <div className="brand">
         <div className="brand-logo"><MonitorCog size={18} /></div>
-        <div className="brand-text">
-          <b>PC Control</b>
-          <span>Center</span>
-        </div>
-        {onToggle && (
-          <button
-            className="brand-toggle"
-            onClick={onToggle}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            data-tip={collapsed ? "Expand sidebar (Ctrl + B)" : "Collapse sidebar (Ctrl + B)"}
-            data-tip-side="right"
-          >
-            {collapsed ? <ChevronRight size={14} strokeWidth={2.5} /> : <ChevronLeft size={14} strokeWidth={2.5} />}
-          </button>
-        )}
+        <span className="brand-text">Sentra Desktop</span>
       </div>
 
       <nav className="nav main-nav">

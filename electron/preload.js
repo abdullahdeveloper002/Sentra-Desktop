@@ -69,6 +69,18 @@ contextBridge.exposeInMainWorld("pc", {
   getSettings: call("pc:settings:get"),
   setSettings: call("pc:settings:set"),
 
+  // Windows settings
+  getConnections: call("pc:system:connections"),
+  setRadio: call("pc:system:radio"),
+  getLook: call("pc:system:look"),
+  setLook: call("pc:system:look:set"),
+  getPower: call("pc:system:power"),
+  setPowerPlan: call("pc:system:plan"),
+  setPowerTimeout: call("pc:system:timeout"),
+  getStartupApps: call("pc:system:startup"),
+  setStartupApp: call("pc:system:startup:set"),
+  openSettings: call("pc:system:open"),
+
   // the window itself
   answerConfirm: call("pc:confirm:answer"),
   setTitleBar: call("pc:titlebar"),

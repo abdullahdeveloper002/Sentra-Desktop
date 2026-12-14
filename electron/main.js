@@ -22,6 +22,7 @@ const filesModule = require("../src/modules/files/desktop");
 const cleanupModule = require("../src/modules/cleanup/desktop");
 const routinesModule = require("../src/modules/routines/desktop");
 const settingsModule = require("../src/modules/settings/desktop");
+const systemModule = require("../src/modules/system/desktop");
 const assistantModule = require("../src/modules/assistant/desktop");
 
 registerAppScheme();
@@ -44,8 +45,11 @@ const features = {
 const services = Object.fromEntries(Object.entries(features).map(([name, m]) => [name, m.api]));
 const routines = routinesModule({ ...context, services });
 const settings = settingsModule({ ...context, services });
+const system = systemModule({ ...context, services });
 services.routines = routines.api;
-const modules = [...Object.values(features), routines, settings, assistantModule({ ...context, services })];
+services.system = system.api;
+services.settings = settings.api;
+const modules = [...Object.values(features), routines, settings, system, assistantModule({ ...context, services })];
 let tray = null;
 
 app.whenReady().then(() => {

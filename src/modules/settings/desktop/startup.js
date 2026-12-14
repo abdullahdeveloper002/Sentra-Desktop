@@ -9,7 +9,7 @@ const startupFolder = () =>
   path.join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs", "Startup");
 
 function createStartup({ folder = startupFolder } = {}) {
-  const file = () => path.join(folder(), "PC Control Center.lnk");
+  const file = () => path.join(folder(), "Sentra Desktop.lnk");
 
   return {
     enabled: () => fs.existsSync(file()),
@@ -23,7 +23,7 @@ function createStartup({ folder = startupFolder } = {}) {
         // a built installer starts itself; during development Electron needs the folder
         args: app.isPackaged ? "--hidden" : `"${app.getAppPath()}" --hidden`,
         cwd: app.getAppPath(),
-        description: "PC Control Center",
+        description: "Sentra Desktop",
       });
     },
   };

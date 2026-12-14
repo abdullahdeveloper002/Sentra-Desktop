@@ -12,7 +12,7 @@ export default function AutoListen({ pc }) {
   useEffect(() => {
     if (asked) return;
     asked = true;
-    pc.getSettings().then((s) => s.listenOnStart && toggleListening());
+    pc.getSettings().then((s) => s.listenOnStart && toggleListening()).catch(() => {}); // app half updated
   }, []);
   return null;
 }

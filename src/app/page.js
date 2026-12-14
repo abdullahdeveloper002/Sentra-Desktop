@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CircleCheck, TriangleAlert } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleCheck, TriangleAlert } from "lucide-react";
 import assistant from "@/modules/assistant";
 import dashboard from "@/modules/dashboard";
 import controls from "@/modules/controls";
@@ -119,7 +119,7 @@ export default function Home() {
         <div>
           <h1>Open this in the desktop app</h1>
           <p className="muted">
-            PC Control Center needs its Electron window to reach your laptop. Start it with{" "}
+            Sentra Desktop needs its Electron window to reach your laptop. Start it with{" "}
             <b className="mono">npm run dev</b> or <b className="mono">npm start</b>.
           </p>
         </div>
@@ -135,12 +135,21 @@ export default function Home() {
       <AutoListen pc={pc} />
       <StatsProvider pc={pc}>
         <div className={"shell" + (small ? " collapsed" : "")}>
-          <Sidebar pages={PAGES} current={page} onSelect={goTo} collapsed={small} onToggle={narrow ? undefined : toggleSidebar} footer={<SideHealth />} />
+          <Sidebar pages={PAGES} current={page} onSelect={goTo} collapsed={small} footer={<SideHealth />} />
           <div className="main">
             <header className="topbar">
+              {!narrow && (
+                <button
+                  className="bar-toggle"
+                  onClick={toggleSidebar}
+                  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                  data-tip={collapsed ? "Expand sidebar (Ctrl + B)" : "Collapse sidebar (Ctrl + B)"}
+                >
+                  {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+                </button>
+              )}
               <div className="topbar-title">
                 <h1>{current.label}</h1>
-                <p>{current.description}</p>
               </div>
               <div className="topbar-actions">
                 <ThemeButton />

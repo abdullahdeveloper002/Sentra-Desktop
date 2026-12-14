@@ -5,7 +5,7 @@ import "@fontsource-variable/red-hat-mono";
 import "@/shared/styles/base.css"; // each module brings its own styles too
 
 export const metadata = {
-  title: "PC Control Center",
+  title: "Sentra Desktop",
   description: "Monitor and control this laptop, with a local AI assistant.",
 };
 

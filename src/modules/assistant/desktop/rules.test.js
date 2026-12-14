@@ -141,3 +141,13 @@ test("names the person made up: routines and shortcuts", () => {
   assert.equal(say("open notepad"), "launch:notepad");
 });
 
+test("Windows settings by voice", () => {
+  assert.equal(run("Jarvis, turn off Wi-Fi"), "radio:wifi:off");
+  assert.equal(run("turn bluetooth on"), "radio:bluetooth:on");
+  assert.equal(run("turn on dark mode"), "dark:on");
+  assert.equal(run("turn off dark mode"), "dark:off");
+  assert.equal(run("switch to light theme"), "dark:off");
+  assert.equal(run("is my wifi working"), "info:network");
+  assert.equal(run("turn off the computer"), "power:shutdown");
+});
+
