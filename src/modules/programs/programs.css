@@ -1,0 +1,45 @@
+.program-search { width: 18rem; max-width: 100%; }
+.toolbar-end { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-left: auto; }
+.sort-pick { width: 10rem; }
+
+/* cards view */
+.grid.program-cards { grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 0.75rem; }
+.program-card { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.875rem; }
+.program-card .program-names { min-width: 0; }
+.program-card .program-names b, .program-card .program-names small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.program-size { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.program-size span { font-size: 1.25rem; font-weight: 600; }
+.program-size small { font-size: 0.6875rem; color: var(--muted); }
+.program-action { display: flex; justify-content: flex-end; align-items: center; min-height: 1.875rem; }
+
+.table-card { padding: 0; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  position: sticky; top: -1.25rem; z-index: 1; /* stays in view while the page scrolls */
+  text-align: left; font-weight: 600; font-size: 0.6875rem; color: var(--muted);
+  padding: 0.6rem 0.75rem; background: var(--surface); box-shadow: inset 0 -1px 0 var(--line);
+}
+th:first-child { border-top-left-radius: var(--radius); }
+th:last-child { border-top-right-radius: var(--radius); }
+th button { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0; border: 0; background: none; font-weight: 600; color: inherit; }
+th button:hover, th button.active { color: var(--text); }
+td { padding: 0.45rem 0.75rem; border-top: 1px solid var(--line); font-size: 0.8125rem; }
+tbody tr:first-child td { border-top: 0; }
+tbody tr:hover { background: var(--surface-2); }
+td.num, th.num { text-align: right; }
+td.num { font-family: var(--mono); color: var(--muted); }
+th.memory, td.memory { width: 36%; padding-left: 2rem; }
+td.memory > div { display: flex; align-items: center; gap: 0.75rem; }
+td.memory .meter { flex: 1; }
+td.memory .mono { width: 4.5rem; text-align: right; white-space: nowrap; }
+td.action { width: 6rem; text-align: right; }
+
+.program { display: flex; align-items: center; gap: 0.65rem; }
+.program-letter { width: 1.875rem; height: 1.875rem; flex-shrink: 0; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--surface-3); font-weight: 600; font-size: 0.75rem; color: var(--text-2); }
+.program b { display: block; font-weight: 500; line-height: 1.35; }
+.program small { display: block; font-size: 0.6875rem; color: var(--muted); }
+
+@media (max-width: 52rem) {
+  th.num, td.num, td.memory .meter { display: none; }
+  th.memory, td.memory { width: auto; padding-left: 0.75rem; }
+}

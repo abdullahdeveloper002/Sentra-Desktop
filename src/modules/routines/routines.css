@@ -1,0 +1,17 @@
+.grid.routines { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.routine { display: flex; flex-direction: column; gap: 0.875rem; }
+.routine header { display: flex; align-items: center; gap: 0.75rem; }
+.routine header div { min-width: 0; }
+.routine h2 { font-size: 0.875rem; font-weight: 600; }
+.routine header p { display: flex; align-items: center; gap: 0.3rem; font-size: 0.6875rem; color: var(--muted); }
+.routine ul { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+.routine li { display: flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.55rem; border-radius: 2rem; background: var(--surface-2); border: 1px solid var(--line); font-size: 0.75rem; }
+.routine footer { display: flex; align-items: center; gap: 0.25rem; margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.routine footer span { flex: 1; }
+
+/* one optional step in the editor: title, switch, then its slider */
+.step { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.6rem; padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.step div { display: flex; align-items: baseline; gap: 0.6rem; }
+.step b { font-weight: 500; font-size: 0.8125rem; }
+.step .mono { font-size: 0.75rem; color: var(--muted); }
+.step .slider { grid-column: 1 / -1; }

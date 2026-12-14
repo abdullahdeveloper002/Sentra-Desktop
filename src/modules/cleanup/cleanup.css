@@ -1,0 +1,14 @@
+.page.cleanup { max-width: 44rem; }
+.cleanup-total { text-align: center; padding: 1.75rem 1rem; }
+.cleanup-total > p { font-size: 0.75rem; color: var(--muted); }
+.cleanup-total .big { font-size: 2.25rem; font-weight: 600; line-height: 1.3; margin-bottom: 0.875rem; }
+.cleanup-total .btn-row { justify-content: center; }
+.result { display: flex; align-items: center; gap: 0.5rem; padding: 0.7rem 0.9rem; border-radius: var(--radius); background: var(--brand-tint); color: var(--brand-strong); font-size: 0.8125rem; font-weight: 500; }
+.result svg { flex-shrink: 0; }
+.cleanup-parts { padding: 0.25rem 1.125rem; }
+.part { display: flex; align-items: center; gap: 0.875rem; padding: 0.875rem 0; }
+.part + .part { border-top: 1px solid var(--line); }
+.part > div { flex: 1; min-width: 0; }
+.part b { display: block; font-weight: 500; font-size: 0.8125rem; }
+.part small { display: block; font-size: 0.6875rem; color: var(--muted); }
+.part-size { text-align: right; flex-shrink: 0; }

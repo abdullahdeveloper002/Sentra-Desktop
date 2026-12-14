@@ -1,0 +1,82 @@
+// The safe bridge between the window and the PC.
+// The window gets ONE object, `window.pc`, with only these functions.
+
+const { contextBridge, ipcRenderer } = require("electron");
+
+const call = (channel) => (...args) => ipcRenderer.invoke(channel, ...args);
+
+contextBridge.exposeInMainWorld("pc", {
+  getStats: call("pc:stats"),
+  power: call("pc:power"),
+  getVolume: call("pc:volume:get"),
+  volume: call("pc:volume"),
+  getBrightness: call("pc:brightness:get"),
+  setBrightness: call("pc:brightness:set"),
+  media: call("pc:media"),
+  launch: call("pc:launch"),
+  listProcesses: call("pc:proc:list"),
+  killProcess: call("pc:proc:kill"),
+  aiStatus: call("pc:ai:status"),
+
+  // the assistant
+  command: call("pc:command"),
+  startListening: call("pc:voice:start"),
+  stopListening: call("pc:voice:stop"),
+
+  // timers and "later"
+  listTimers: call("pc:timers:list"),
+  startTimer: call("pc:timers:start"),
+  schedulePower: call("pc:timers:schedule"),
+  cancelTimer: call("pc:timers:cancel"),
+
+  // notes
+  listNotes: call("pc:notes:list"),
+  addNote: call("pc:notes:add"),
+  updateNote: call("pc:notes:update"),
+  removeNote: call("pc:notes:remove"),
+  restoreNote: call("pc:notes:restore"),
+
+  // your own apps and websites
+  listShortcuts: call("pc:shortcuts:list"),
+  chooseProgram: call("pc:shortcuts:choose"),
+  saveShortcut: call("pc:shortcuts:save"),
+  removeShortcut: call("pc:shortcuts:remove"),
+  restoreShortcut: call("pc:shortcuts:restore"),
+  openShortcut: call("pc:shortcuts:open"),
+
+  // routines
+  listRoutines: call("pc:routines:list"),
+  saveRoutine: call("pc:routines:save"),
+  removeRoutine: call("pc:routines:remove"),
+  restoreRoutine: call("pc:routines:restore"),
+  runRoutine: call("pc:routines:run"),
+
+  // screenshots
+  listShots: call("pc:shots:list"),
+  takeShot: call("pc:shots:capture"),
+  previewShot: call("pc:shots:preview"),
+  openShot: call("pc:shots:open"),
+  revealShot: call("pc:shots:reveal"),
+  removeShot: call("pc:shots:remove"),
+  openShotsFolder: call("pc:shots:folder"),
+
+  // finding files, cleaning up, settings
+  findFiles: call("pc:files:search"),
+  openFile: call("pc:files:open"),
+  revealFile: call("pc:files:reveal"),
+  scanCleanup: call("pc:cleanup:scan"),
+  runCleanup: call("pc:cleanup:run"),
+  getSettings: call("pc:settings:get"),
+  setSettings: call("pc:settings:set"),
+
+  // the window itself
+  answerConfirm: call("pc:confirm:answer"),
+  setTitleBar: call("pc:titlebar"),
+
+  // messages from the app to the window (what was heard, timers, hotkey)
+  onEvent: (handler) => {
+    const listener = (_e, event) => handler(event);
+    ipcRenderer.on("pc:event", listener);
+    return () => ipcRenderer.removeListener("pc:event", listener);
+  },
+});

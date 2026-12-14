@@ -1,0 +1,76 @@
+/* ---------- health banner ---------- */
+.health {
+  display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+  padding: 0.65rem 0.875rem; border-radius: var(--radius); border: 1px solid var(--line);
+  background: var(--surface); font-size: 0.8125rem;
+}
+.health p { flex: 1; min-width: 12rem; }
+.health b { font-weight: 600; }
+.health > svg { flex-shrink: 0; }
+.health.good > svg { color: var(--brand); }
+.health.warn { background: var(--warn-tint); border-color: transparent; }
+.health.warn > svg { color: var(--warn); }
+.health.danger { background: var(--danger-tint); border-color: transparent; }
+.health.danger > svg { color: var(--danger); }
+
+/* ---------- stat cards ---------- */
+.grid.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stat { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.875rem 1rem; }
+.stat-top { display: flex; align-items: center; gap: 0.45rem; min-height: 1.3rem; color: var(--muted); font-size: 0.75rem; font-weight: 500; }
+.stat-top .badge { margin-left: auto; }
+.stat-value { font-size: 1.6rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+.stat-value small { font-size: 0.8125rem; font-weight: 500; color: var(--muted); margin-left: 0.25rem; letter-spacing: 0; }
+.stat-sub { font-size: 0.75rem; color: var(--muted); }
+
+/* ---------- chart + top programs ---------- */
+.grid.overview { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+.grid.overview > .card { display: flex; flex-direction: column; }
+.legend { display: flex; gap: 1.25rem; font-size: 0.75rem; color: var(--text-2); margin-bottom: 0.5rem; }
+.legend span { display: flex; align-items: center; gap: 0.4rem; }
+.legend i, .chart-tip i { width: 0.75rem; height: 0.2rem; border-radius: 1rem; flex-shrink: 0; }
+.chart { position: relative; flex: 1; min-height: 10rem; overflow: hidden; }
+.chart svg { position: absolute; inset: 0; display: block; }
+.chart-grid { stroke: var(--line); stroke-width: 1; }
+.chart-cross { stroke: var(--line-strong); stroke-width: 1; }
+.chart-tick { fill: var(--muted); font-size: 0.6875rem; font-family: var(--mono); }
+.chart-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart-dot { stroke: var(--surface); stroke-width: 2; }
+.chart-tip {
+  position: absolute; top: 0.25rem; z-index: 2; min-width: 9rem; pointer-events: none;
+  padding: 0.5rem 0.65rem; border-radius: var(--radius-sm); font-size: 0.75rem;
+  background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop);
+}
+.chart-tip div { display: flex; align-items: center; gap: 0.4rem; }
+.chart-tip b { margin-left: auto; padding-left: 0.75rem; }
+
+.top-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.65rem; }
+.top-list li > div:first-child { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.8125rem; margin-bottom: 0.25rem; }
+.top-list li span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-list .mono { font-size: 0.75rem; white-space: nowrap; }
+
+/* ---------- quick actions + device ---------- */
+.quick { display: flex; flex-direction: column; gap: 0.875rem; }
+.device { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin: 0; padding-top: 0.875rem; border-top: 1px solid var(--line); }
+.device dt { font-size: 0.6875rem; color: var(--muted); }
+.device dd { margin: 0; font-size: 0.8125rem; font-weight: 500; }
+
+/* ---------- sidebar health ---------- */
+.side-health { display: flex; flex-direction: column; gap: 0.65rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.side-health-row { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-2); margin-bottom: 0.3rem; }
+
+.shell.collapsed .side-health { padding: 0.5rem 0.3rem; }
+.shell.collapsed .side-health-row { justify-content: center; font-size: 0.625rem; }
+.shell.collapsed .side-health-row span:first-child { display: none; }
+
+@media (max-width: 68rem) {
+  .grid.stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 58rem) {
+  .grid.overview { grid-template-columns: 1fr; }
+}
+
+@media (max-height: 50rem) {
+  .side-health { gap: 0.15rem; padding: 0.4rem 0.6rem; }
+  .side-health .meter { display: none; }
+  .side-health-row { margin-bottom: 0; }
+}

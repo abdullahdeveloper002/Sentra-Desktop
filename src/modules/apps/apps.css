@@ -1,0 +1,35 @@
+.app-search { width: 18rem; max-width: 100%; }
+.group-title { font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-bottom: 0.5rem; }
+.grid.apps { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.75rem; }
+
+.app {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.8rem; text-align: left; min-width: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.app:hover { border-color: var(--brand); }
+.app-item { position: relative; display: flex; min-width: 0; }
+.app-item .app { flex: 1; }
+.app-item.own:hover .app, .app-item.own:focus-within .app { padding-right: 4.75rem; }
+.app-actions { position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%); display: flex; opacity: 0; transition: opacity 0.15s; }
+.app-item:hover .app-actions, .app-item:focus-within .app-actions { opacity: 1; }
+.add-tile { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 1rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: transparent; color: var(--muted); font-weight: 500; font-size: 0.8125rem; }
+.add-tile:hover { border-color: var(--brand); color: var(--brand-strong); }
+.app-icon { width: 2.25rem; height: 2.25rem; flex-shrink: 0; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--brand-tint); color: var(--brand-strong); }
+.app-text { flex: 1; min-width: 0; }
+.app-text b { display: block; font-weight: 500; font-size: 0.8125rem; line-height: 1.35; }
+.app-text small { display: block; font-size: 0.6875rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-go { flex-shrink: 0; color: var(--muted); opacity: 0; transition: opacity 0.15s; }
+.app:hover .app-go, .app:focus-visible .app-go { opacity: 1; }
+
+.apps-toolbar-end { display: flex; align-items: center; gap: 0.75rem; margin-left: auto; }
+
+/* list view: one row per app inside a single card */
+.app-list { display: flex; flex-direction: column; padding: 0.25rem; }
+.app-list .app { border: 0; border-radius: var(--radius-sm); box-shadow: none; background: transparent; padding: 0.45rem 0.7rem; }
+.app-list .app-item + .app-item { border-top: 1px solid var(--line); }
+.app-list .app:hover { background: var(--surface-2); }
+.app-list .app-icon { width: 1.875rem; height: 1.875rem; }
+.app-list .app-text { display: flex; align-items: center; gap: 1rem; }
+.app-list .app-text b { width: 9rem; flex-shrink: 0; }
+.app-list .app-go { opacity: 0.5; }
+.app-list .app:hover .app-go { opacity: 1; }

@@ -1,0 +1,155 @@
+// The app window: how it is created, what it loads, and its title bar and confirm box.
+//
+// In development it shows the live Next.js site (http://localhost:4851).
+// In the built app it shows the exported files in /out through a private
+// "app://" address, so the site works without any server.
+
+const { BrowserWindow, protocol, net, nativeTheme } = require("electron");
+const fs = require("node:fs");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+
+const DEV = process.env.ELECTRON_DEV === "1";
+const DEV_URL = "http://localhost:4851";
+const OUT_DIR = path.join(__dirname, "..", "out");
+
+let win;
+let quitting = false; // "Quit" was chosen, so closing really closes
+
+// must run before the app is ready
+function registerAppScheme() {
+  protocol.registerSchemesAsPrivileged([
+    { scheme: "app", privileges: { standard: true, secure: true, supportFetch: true } },
+  ]);
+}
+
+function registerAppProtocol() {
+  if (DEV) return;
+  protocol.handle("app", (request) => {
+    const { pathname } = new URL(request.url);
+    let rel = decodeURIComponent(pathname);
+    if (rel.endsWith("/")) rel += "index.html";
+    let full = path.normalize(path.join(OUT_DIR, rel));
+    if (!full.startsWith(OUT_DIR)) return new Response("Not allowed", { status: 403 });
+    if (!fs.existsSync(full) && fs.existsSync(full + ".html")) full += ".html";
+    return net.fetch(pathToFileURL(full).toString());
+  });
+}
+
+// hidden: start by the clock only. stayInTray: hide instead of closing.
+function createWindow({ hidden = false, stayInTray = () => false } = {}) {
+  const dark = nativeTheme.shouldUseDarkColors;
+  win = new BrowserWindow({
+    width: 1180,
+    height: 760,
+    minWidth: 760,
+    minHeight: 540,
+    title: "PC Control Center",
+    backgroundColor: dark ? "#0c100e" : "#f6f8f7",
+    // no Windows title bar: the app's own top bar holds the window buttons
+    titleBarStyle: "hidden",
+    titleBarOverlay: { color: dark ? "#131916" : "#ffffff", symbolColor: dark ? "#e9efeb" : "#111a15", height: 63 },
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      autoplayPolicy: "no-user-gesture-required", // so Jarvis can speak without a click
+      backgroundThrottling: false, // keep answering while minimised
+    },
+  });
+  win.removeMenu();
+  // a question nobody can see any more counts as "no"
+  win.webContents.on("did-start-loading", cancelConfirms);
+  win.webContents.on("render-process-gone", cancelConfirms);
+  win.on("closed", cancelConfirms);
+  if (!hidden) win.once("ready-to-show", () => win.show());
+  win.on("close", (event) => {
+    if (quitting || !stayInTray()) return;
+    event.preventDefault();
+    cancelConfirms();
+    win.hide();
+  });
+
+  // The window may never open other windows or leave our own site.
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  win.webContents.on("will-navigate", (event, url) => {
+    if (!url.startsWith("app://") && !url.startsWith(DEV_URL)) event.preventDefault();
+  });
+
+  win.loadURL(DEV ? DEV_URL : "app://local/");
+}
+
+// Anything risky is asked first, in a box the window draws. Only an explicit
+// "yes" from our own window counts; closing, reloading or a minute of silence is "no".
+const questions = new Map();
+let nextQuestion = 0;
+
+function confirm(message, detail) {
+  if (!win || win.isDestroyed()) return Promise.resolve(false);
+  focusWindow();
+  const id = ++nextQuestion;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      emit({ type: "confirm-expired", id });
+      answer(false);
+    }, 60000);
+    function answer(yes) {
+      clearTimeout(timer);
+      questions.delete(id);
+      resolve(yes);
+    }
+    questions.set(id, answer);
+    emit({ type: "confirm", id, message, detail });
+  });
+}
+
+function answerConfirm(event, id, yes) {
+  if (win && !win.isDestroyed() && event.sender === win.webContents) questions.get(id)?.(yes === true);
+}
+
+function cancelConfirms() {
+  for (const answer of [...questions.values()]) answer(false);
+}
+
+// Recolours the minimize / maximize / close buttons when the theme changes.
+function setTitleBar(colors) {
+  const isColor = (c) => typeof c === "string" && /^(#[0-9a-f]{6}|rgba?\([\d., ]+\))$/i.test(c);
+  if (!win || win.isDestroyed() || !isColor(colors?.color) || !isColor(colors?.symbolColor)) return;
+  win.setTitleBarOverlay({ color: colors.color, symbolColor: colors.symbolColor, height: 63 });
+}
+
+// Sends a message to the window (what was heard, a timer alert, the hotkey).
+function emit(event) {
+  if (win && !win.isDestroyed()) win.webContents.send("pc:event", event);
+}
+
+function focusWindow() {
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+
+const setQuitting = () => {
+  quitting = true;
+};
+
+// Gets our window out of the way (for a screenshot), then brings it back.
+async function awayFromScreen(task) {
+  const visible = win && !win.isDestroyed() && win.isVisible() && !win.isMinimized();
+  if (visible) {
+    win.minimize();
+    await new Promise((resolve) => setTimeout(resolve, 450));
+  }
+  try {
+    return await task();
+  } finally {
+    if (visible) focusWindow();
+  }
+}
+
+module.exports = {
+  createWindow, registerAppScheme, registerAppProtocol, setQuitting, awayFromScreen,
+  confirm, answerConfirm, setTitleBar, emit, focusWindow,
+};

@@ -1,0 +1,14 @@
+.file-search { display: flex; gap: 0.5rem; }
+.file-search .field { flex: 1; height: 2.75rem; }
+.file-search .btn { height: 2.75rem; min-width: 7rem; }
+.file-list { margin: 0; padding: 0.25rem; list-style: none; }
+.file-list li { display: flex; align-items: center; gap: 0.75rem; padding: 0.45rem 0.6rem; border-radius: var(--radius-sm); }
+.file-list li + li { border-top: 1px solid var(--line); border-top-left-radius: 0; border-top-right-radius: 0; }
+.file-list li:hover { background: var(--surface-2); }
+.file-list .tile { width: 1.875rem; height: 1.875rem; }
+.file-names { flex: 1; min-width: 0; }
+.file-names b, .file-names small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-names b { font-weight: 500; font-size: 0.8125rem; }
+.file-names small, .file-meta { font-size: 0.6875rem; color: var(--muted); }
+.file-meta { width: 5.5rem; flex-shrink: 0; text-align: right; }
+@media (max-width: 52rem) { .file-meta { display: none; } }

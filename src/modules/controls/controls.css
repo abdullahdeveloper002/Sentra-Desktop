@@ -1,0 +1,42 @@
+/* ---------- sound and display ---------- */
+.grid.controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.control { display: flex; flex-direction: column; gap: 0.75rem; }
+.control .card-head { margin-bottom: 0; align-items: flex-start; }
+.big-value { font-size: 2rem; font-weight: 600; line-height: 1.1; }
+.big-value small { font-size: 1rem; font-weight: 500; color: var(--muted); margin-left: 0.1rem; }
+.slider-row { display: flex; align-items: center; gap: 0.6rem; }
+.slider-button {
+  width: 2.75rem; height: 2.75rem; flex-shrink: 0; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--text-2);
+}
+button.slider-button:hover { background: var(--surface-2); color: var(--text); }
+.slider-button.off, button.slider-button.off:hover { border-color: transparent; background: var(--warn-tint); color: var(--warn); }
+span.slider-button { cursor: default; border-color: transparent; background: var(--surface-2); }
+
+/* quick levels, lined up under the slider */
+.presets { display: flex; justify-content: space-between; margin: -0.35rem 0 0 3.35rem; }
+.presets button {
+  border: 0; border-radius: 2rem; padding: 0.15rem 0.55rem; background: transparent;
+  color: var(--muted); font-family: var(--mono); font-size: 0.75rem;
+}
+.presets button:hover { background: var(--surface-2); color: var(--text); }
+.presets button.active { background: var(--brand-tint); color: var(--brand-strong); font-weight: 600; }
+.media { display: flex; justify-content: center; gap: 0.5rem; padding-top: 0.875rem; border-top: 1px solid var(--line); }
+.media .primary { min-width: 9rem; }
+
+/* ---------- power ---------- */
+.grid.power { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+.power-item {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 0.7rem; align-items: center;
+  padding: 0.75rem; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.power-item:hover { border-color: var(--brand); background: var(--surface-2); }
+.power-item span { grid-row: span 2; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--surface-3); color: var(--text-2); }
+.power-item b { font-weight: 500; font-size: 0.8125rem; line-height: 1.35; }
+.power-item small { font-size: 0.6875rem; color: var(--muted); line-height: 1.35; }
+.power-item.warn span { background: var(--danger-tint); color: var(--danger); }
+.power-item.warn:hover { border-color: var(--danger); }
+
+@media (max-width: 68rem) { .grid.power { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 52rem) { .grid.controls { grid-template-columns: 1fr; } }

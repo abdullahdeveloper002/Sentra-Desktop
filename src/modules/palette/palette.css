@@ -1,0 +1,16 @@
+.palette {
+  width: min(34rem, calc(100vw - 2rem)); margin: 12vh auto auto; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-pop);
+}
+.palette::backdrop { background: rgb(0 0 0 / 0.4); }
+.palette-box { display: flex; flex-direction: column; max-height: 60vh; }
+.palette-input { display: flex; align-items: center; gap: 0.65rem; padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--line); color: var(--muted); }
+.palette-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 0.9375rem; }
+.palette ul { list-style: none; margin: 0; padding: 0.35rem; overflow-y: auto; }
+.palette-group { font-size: 0.6875rem; font-weight: 600; color: var(--muted); padding: 0.5rem 0.6rem 0.25rem; }
+.palette li button { display: flex; align-items: center; gap: 0.65rem; width: 100%; padding: 0.45rem 0.6rem; border: 0; border-radius: var(--radius-sm); background: transparent; text-align: left; font-size: 0.8125rem; }
+.palette li button span { flex: 1; }
+.palette li button svg { color: var(--muted); flex-shrink: 0; }
+.palette li button.picked { background: var(--brand-tint); color: var(--brand-strong); }
+.palette li button.picked svg { color: var(--brand-strong); }
