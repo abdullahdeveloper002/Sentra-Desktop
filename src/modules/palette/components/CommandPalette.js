@@ -27,6 +27,7 @@ export default function CommandPalette({ pc, pages, notify, onNavigate, onClose 
   const items = [
     ...pages.map((p) => ({ group: "Go to", label: p.label, Icon: p.Icon, run: () => onNavigate(p.id) })),
     { group: "Actions", label: listening ? "Turn the microphone off" : "Turn the microphone on", Icon: Mic, run: jarvis.toggleListening },
+    { group: "Actions", label: "Open small Jarvis", Icon: AudioLines, run: () => pc.miniToggle() },
     { group: "Actions", label: "Lock the screen", Icon: Lock, run: () => report(notify, pc.power("lock"), "Locked") },
     { group: "Actions", label: "Mute or unmute sound", Icon: VolumeX, run: () => report(notify, pc.volume("togglemute"), "Sound changed") },
     {

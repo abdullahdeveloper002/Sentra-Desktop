@@ -26,12 +26,13 @@ function trayImage(size = 32) {
   return nativeImage.createFromBitmap(pixels, { width: size, height: size, scaleFactor: 2 });
 }
 
-function createTray({ onOpen, onListen, onQuit }) {
+function createTray({ onOpen, onMini, onListen, onQuit }) {
   const tray = new Tray(trayImage());
   tray.setToolTip("Sentra Desktop");
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: "Open", click: onOpen },
+      { label: "Small Jarvis", click: onMini },
       { label: "Microphone on / off", click: onListen },
       { type: "separator" },
       { label: "Quit", click: onQuit },

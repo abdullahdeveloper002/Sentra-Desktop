@@ -163,6 +163,13 @@ Jarvis asks **Yes / Cancel** before it does any task you say or type. Buttons yo
 click yourself run directly. Turn this off in Settings → This app; risky actions
 (shut down, closing programs, deleting) still ask.
 
+### Small Jarvis, on top of any program
+
+Press **Ctrl + Alt + K** anywhere in Windows. A little box opens in the corner, on top of what you
+are doing. Type or press its microphone, and answer Yes / Cancel right there. Drag it by its top
+edge. **Esc** or **Ctrl + Alt + K** closes it. It is the same conversation as in the full app, and
+the app has to be running (minimised or by the clock is fine).
+
 ### Voice settings
 
 The **sliders button** at the top right of the Jarvis page opens a small panel. Click anywhere
@@ -207,7 +214,8 @@ The app icon in the taskbar and the Start Menu stays green.
 ## Around the app
 
 - **Ctrl + K** searches pages, apps and actions, or hands a sentence to Jarvis.
-- The **bell** at the top keeps your timers, reminders and battery / memory warnings. A number shows how many are new.
+- The **bell** at the top keeps your timers, reminders and battery / memory warnings. A number shows how many are new. Click one to open its page.
+- A **first-time guide** shows three short screens once. See it again in Settings → This app → Help.
 - The moon / sun button at the top switches between light and dark with one click.
 - **Ctrl + B**, or the round button on the line next to the sidebar, collapses or expands the sidebar.
 - **Apps** and **Programs** show cards or a list; switch at the top right.
@@ -261,6 +269,7 @@ The project is **module based**: one folder per feature.
 electron/                 starts the app
   main.js                 plugs in the modules
   window.js               the window and popups
+  mini.js                 the small Jarvis box (its page is src/app/mini)
   preload.js              the safe bridge to the screens
 src/
   app/                    the Next.js page and layout
@@ -277,6 +286,7 @@ src/
     programs/             running programs
     notes/                notes
     notifications/        the bell in the top bar
+    guide/                the first-time guide
     timers/               timers, reminders, shut down later
     screenshot/           screenshots and their gallery
     palette/              the Ctrl + K search box

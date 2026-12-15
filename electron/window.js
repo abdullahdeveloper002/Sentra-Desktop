@@ -15,6 +15,7 @@ const OUT_DIR = path.join(__dirname, "..", "out");
 
 let win;
 let quitting = false; // "Quit" was chosen, so closing really closes
+let mini = null; // the small Jarvis, see mini.js
 
 // must run before the app is ready
 function registerAppScheme() {
@@ -36,6 +37,31 @@ function registerAppProtocol() {
   });
 }
 
+// What our windows have in common: only our own pages, the safe bridge, nothing else.
+function openWindow(page, options) {
+  const opened = new BrowserWindow({
+    icon: path.join(__dirname, "..", "build", "icon.png"),
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#161618" : "#f6f8f7",
+    show: false,
+    ...options,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      autoplayPolicy: "no-user-gesture-required", // so Jarvis can speak without a click
+      backgroundThrottling: false, // keep answering while minimised
+    },
+  });
+  opened.removeMenu();
+  // a window may never open other windows or leave our own site
+  opened.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  opened.webContents.on("will-navigate", (event, url) => {
+    if (!url.startsWith("app://") && !url.startsWith(DEV_URL)) event.preventDefault();
+  });
+  opened.loadURL(`${DEV ? DEV_URL : "app://local"}/${page}`);
+  return opened;
+}
+
 // hidden: start by the clock only. stayInTray: hide instead of closing.
 function createWindow({ hidden = false, stayInTray = () => false } = {}) {
   const dark = nativeTheme.shouldUseDarkColors;
@@ -45,31 +71,24 @@ function createWindow({ hidden = false, stayInTray = () => false } = {}) {
   const area = screen.getPrimaryDisplay().workAreaSize;
   const width = Math.min(1180, Math.round(area.width * 0.88));
   const height = Math.min(760, Math.round(area.height * 0.88));
-  win = new BrowserWindow({
+  win = openWindow("", {
     width,
     height,
     minWidth: Math.min(640, width),
     minHeight: Math.min(440, height),
     title: "Sentra Desktop",
-    icon: path.join(__dirname, "..", "build", "icon.png"),
-    backgroundColor: dark ? "#161618" : "#f6f8f7",
     // no Windows title bar: the app's own top bar holds the window buttons
     titleBarStyle: "hidden",
     titleBarOverlay: { color: dark ? "#1e1e20" : "#ffffff", symbolColor: dark ? "#ececee" : "#111a15", height: 47 },
-    show: false,
-    webPreferences: {
-      preload: path.join(__dirname, "preload.js"),
-      contextIsolation: true,
-      nodeIntegration: false,
-      autoplayPolicy: "no-user-gesture-required", // so Jarvis can speak without a click
-      backgroundThrottling: false, // keep answering while minimised
-    },
   });
-  win.removeMenu();
+  const { webContents } = win;
   // a question nobody can see any more counts as "no"
-  win.webContents.on("did-start-loading", cancelConfirms);
-  win.webContents.on("render-process-gone", cancelConfirms);
-  win.on("closed", cancelConfirms);
+  webContents.on("did-start-loading", () => cancelConfirms(webContents));
+  webContents.on("render-process-gone", () => cancelConfirms(webContents));
+  win.on("closed", () => {
+    cancelConfirms();
+    mini?.destroy(); // nothing to talk to any more
+  });
   // tell the page when nobody can see it (it keeps running, so it can't notice by itself)
   for (const name of ["minimize", "hide"]) win.on(name, () => emit({ type: "window", visible: false }));
   for (const name of ["restore", "show"]) win.on(name, () => emit({ type: "window", visible: true }));
@@ -77,17 +96,9 @@ function createWindow({ hidden = false, stayInTray = () => false } = {}) {
   win.on("close", (event) => {
     if (quitting || !stayInTray()) return;
     event.preventDefault();
-    cancelConfirms();
+    cancelConfirms(webContents);
     win.hide();
   });
-
-  // The window may never open other windows or leave our own site.
-  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
-  win.webContents.on("will-navigate", (event, url) => {
-    if (!url.startsWith("app://") && !url.startsWith(DEV_URL)) event.preventDefault();
-  });
-
-  win.loadURL(DEV ? DEV_URL : "app://local/");
 }
 
 // Anything risky is asked first, in a box the window draws. Only an explicit
@@ -98,30 +109,42 @@ let nextQuestion = 0;
 // tone "ask" is an everyday question; without it the box looks like a warning
 function confirm(message, detail, tone) {
   if (!win || win.isDestroyed()) return Promise.resolve(false);
-  focusWindow();
+  // ask where the person is: in the small Jarvis when that is open and the app is not in use
+  const small = mini?.isOpen() && !win.isFocused();
+  if (small) mini.show();
+  else focusWindow();
+  const target = small ? mini.contents() : win.webContents;
   const id = ++nextQuestion;
   return new Promise((resolve) => {
-    const timer = setTimeout(() => {
-      emit({ type: "confirm-expired", id });
-      answer(false);
-    }, 60000);
+    const timer = setTimeout(expire, 60000);
     function answer(yes) {
       clearTimeout(timer);
       questions.delete(id);
       resolve(yes);
     }
-    questions.set(id, answer);
-    emit({ type: "confirm", id, message, detail, tone });
+    function expire() {
+      if (!target.isDestroyed()) target.send("pc:event", { type: "confirm-expired", id });
+      answer(false);
+    }
+    questions.set(id, { answer, expire, target });
+    target.send("pc:event", { type: "confirm", id, message, detail, tone });
   });
 }
 
+// only the window that was asked may answer
 function answerConfirm(event, id, yes) {
-  if (win && !win.isDestroyed() && event.sender === win.webContents) questions.get(id)?.(yes === true);
+  const question = questions.get(id);
+  if (question && event.sender === question.target) question.answer(yes === true);
 }
 
-function cancelConfirms() {
-  for (const answer of [...questions.values()]) answer(false);
+// `target`: only the questions asked in that window
+function cancelConfirms(target) {
+  for (const question of [...questions.values()]) if (!target || question.target === target) question.expire();
 }
+
+const useMini = (small) => {
+  mini = small;
+};
 
 // Recolours the minimize / maximize / close buttons when the theme changes.
 function setTitleBar(colors) {
@@ -162,5 +185,5 @@ async function awayFromScreen(task) {
 
 module.exports = {
   createWindow, registerAppScheme, registerAppProtocol, setQuitting, awayFromScreen,
-  confirm, answerConfirm, setTitleBar, emit, focusWindow,
+  confirm, answerConfirm, cancelConfirms, setTitleBar, emit, focusWindow, openWindow, useMini,
 };

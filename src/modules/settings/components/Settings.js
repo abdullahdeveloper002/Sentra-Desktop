@@ -129,7 +129,7 @@ function Learned({ pc, notify }) {
 }
 
 // when this app asks first, how it starts and when it speaks up
-function AppSettings({ pc, notify }) {
+function AppSettings({ pc, notify, onGuide }) {
   const [settings, setSettings] = useState(null);
   const [failed, setFailed] = useState(false);
 
@@ -200,11 +200,18 @@ function AppSettings({ pc, notify }) {
           </>
         )}
       </section>
+
+      <h2 className="group-title">Help</h2>
+      <section className="card rows">
+        <Row title="First-time guide" text="Three short screens: how to talk to Jarvis and what to say.">
+          <button className="btn small" onClick={onGuide}>Show again</button>
+        </Row>
+      </section>
     </>
   );
 }
 
-export default function Settings({ pc, notify, onNavigate }) {
+export default function Settings({ pc, notify, onNavigate, onGuide }) {
   const [tab, setTab] = useState(() => (localStorage.getItem("settings.tab") === "app" ? "app" : "windows"));
   // each tab loads once and then stays, so changing tabs never reads from Windows again
   const [seen, setSeen] = useState(() => new Set([tab]));
@@ -237,7 +244,7 @@ export default function Settings({ pc, notify, onNavigate }) {
       {seen.has("app") && (
         <div className="pane" hidden={tab !== "app"}>
           <Appearance />
-          <AppSettings pc={pc} notify={notify} />
+          <AppSettings pc={pc} notify={notify} onGuide={onGuide} />
         </div>
       )}
     </div>

@@ -1,10 +1,10 @@
 "use client";
 
 // The bell in the top bar. Timers, reminders and battery / memory warnings land here
-// (not in the Jarvis chat). The last 50 are remembered after the app is closed.
+// (not in the Jarvis chat). A click opens the page that goes with it. The last 50 are remembered after the app is closed.
 
 import { useEffect, useRef, useState } from "react";
-import { Bell, Timer, TriangleAlert } from "lucide-react";
+import { Bell, ChevronRight, Timer, TriangleAlert } from "lucide-react";
 import "@/modules/notifications/notifications.css";
 import { when } from "@/shared/format";
 
@@ -21,7 +21,7 @@ function readSaved() {
   }
 }
 
-export default function NotificationBell({ pc }) {
+export default function NotificationBell({ pc, onNavigate }) {
   const [items, setItems] = useState(readSaved);
   const [open, setOpen] = useState(false);
   const openRef = useRef(open);
@@ -37,7 +37,7 @@ export default function NotificationBell({ pc }) {
     () =>
       pc.onEvent((event) => {
         if (event.type !== "say") return;
-        const item = { id: crypto.randomUUID(), text: event.text, kind: event.kind, at: Date.now(), read: openRef.current };
+        const item = { id: crypto.randomUUID(), text: event.text, kind: event.kind, page: event.page, at: Date.now(), read: openRef.current };
         setItems((list) => [item, ...list].slice(0, MAX));
       }),
     [pc]
@@ -88,11 +88,20 @@ export default function NotificationBell({ pc }) {
                 const Icon = ICONS[n.kind] ?? Bell;
                 return (
                   <li key={n.id} className={n.kind === "warning" ? "warning" : ""}>
-                    <Icon size={15} />
-                    <div>
-                      <p>{n.text}</p>
-                      <small>{when(n.at)}</small>
-                    </div>
+                    <button
+                      disabled={!n.page}
+                      onClick={() => {
+                        onNavigate(n.page);
+                        setOpen(false);
+                      }}
+                    >
+                      <Icon size={15} />
+                      <span>
+                        {n.text}
+                        <small>{when(n.at)}</small>
+                      </span>
+                      {n.page && <ChevronRight size={14} className="bell-go" />}
+                    </button>
                   </li>
                 );
               })}

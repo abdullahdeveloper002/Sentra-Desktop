@@ -12,11 +12,16 @@
 .bell-panel header { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; padding: 0.3rem 0.5rem 0.3rem 0.9rem; border-bottom: 1px solid var(--line); }
 .bell-panel h2 { font-size: 0.8125rem; font-weight: 600; }
 .bell-panel ul { margin: 0; padding: 0; list-style: none; max-height: min(22rem, 60vh); overflow-y: auto; }
-.bell-panel li { display: flex; gap: 0.65rem; padding: 0.7rem 0.9rem; }
+.bell-panel li button {
+  display: flex; gap: 0.65rem; width: 100%; padding: 0.7rem 0.9rem; border: 0; background: transparent;
+  color: var(--text); font: inherit; font-size: 0.8125rem; text-align: left;
+}
+.bell-panel li button:hover:not(:disabled) { background: var(--surface-2); }
+.bell-panel li button:disabled { opacity: 1; cursor: default; }
 .bell-panel li + li { border-top: 1px solid var(--line); }
 .bell-panel li svg { flex-shrink: 0; margin-top: 0.15rem; color: var(--brand); }
 .bell-panel li.warning svg { color: var(--warn); }
-.bell-panel li div { min-width: 0; }
-.bell-panel li p { font-size: 0.8125rem; overflow-wrap: anywhere; }
-.bell-panel small { font-size: 0.6875rem; color: var(--muted); }
+.bell-panel li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bell-panel li .bell-go { align-self: center; margin: 0; color: var(--muted); }
+.bell-panel small { display: block; font-size: 0.6875rem; color: var(--muted); }
 .bell-empty { padding: 1.5rem 1rem; text-align: center; font-size: 0.8125rem; color: var(--muted); }

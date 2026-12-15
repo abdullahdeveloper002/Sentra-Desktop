@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowUp, Mic, MicOff, Volume2, Square, AudioLines, Play, Check, X,
+  Mic, MicOff, Volume2, Square, AudioLines, Play, Check, X,
   Activity, Timer, Camera, StickyNote, AppWindow, HelpCircle, ShieldCheck,
   Zap, SlidersHorizontal, Download, Trash2, Eraser,
 } from "lucide-react";
 import { useJarvis } from "@/modules/assistant/components/JarvisProvider";
+import Composer from "@/modules/assistant/components/Composer";
 import Slider from "@/shared/components/Slider";
 import Dropdown from "@/shared/components/Dropdown";
 import Switch from "@/shared/components/Switch";
@@ -93,7 +94,6 @@ function NaturalVoice({ j }) {
 export default function Jarvis({ pc }) {
   const j = useJarvis();
   const [ai, setAi] = useState(null); // only shown in the voice settings, so only asked for there
-  const [input, setInput] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const endRef = useRef(null);
   const gearRef = useRef(null);
@@ -125,13 +125,6 @@ export default function Jarvis({ pc }) {
   const on = j.listen === "listening" || j.listen === "starting";
   const smart = ai?.running && ai.model;
   const speakersMuted = j.volume && (j.volume.muted || j.volume.level === 0);
-
-  function submit(e) {
-    e?.preventDefault();
-    if (j.busy || !input.trim()) return;
-    j.send(input);
-    setInput("");
-  }
 
   return (
     <div className={"page fill assistant " + (fresh ? "fresh" : "talking")}>
@@ -293,28 +286,7 @@ export default function Jarvis({ pc }) {
             ))}
           </div>
         )}
-        <form className="composer" onSubmit={submit}>
-          <textarea
-            rows={1}
-            maxLength={1000}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              // Enter sends, Shift + Enter starts a new line
-              if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
-              e.preventDefault();
-              submit();
-            }}
-            placeholder="Ask Jarvis to do something…"
-            aria-label="Command"
-          />
-          <button type="button" className={"btn icon ghost" + (on ? " live" : "")} onClick={j.toggleListening} aria-label={on ? "Stop listening" : "Start listening"}>
-            {on ? <Mic size={16} /> : <MicOff size={16} />}
-          </button>
-          <button type="submit" className="btn icon primary" disabled={j.busy || !input.trim()} aria-label="Send">
-            <ArrowUp size={16} />
-          </button>
-        </form>
+        <Composer busy={j.busy} listening={on} onSend={j.send} onMic={j.toggleListening} />
       </div>
     </div>
   );

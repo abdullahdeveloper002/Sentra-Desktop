@@ -43,9 +43,18 @@ export function useAppearance() {
   const [state, setState] = useState(readAppearance);
   useEffect(() => {
     const onChange = (e) => setState(e.detail);
+    // "storage" is sent to our other window (the small Jarvis) when the choice changes
+    const onOther = () => {
+      applyAppearance(readAppearance());
+      setState(readAppearance());
+    };
     window.addEventListener(EVENT, onChange);
+    window.addEventListener("storage", onOther);
     applyAppearance(readAppearance());
-    return () => window.removeEventListener(EVENT, onChange);
+    return () => {
+      window.removeEventListener(EVENT, onChange);
+      window.removeEventListener("storage", onOther);
+    };
   }, []);
   return { ...state, setTheme: (theme) => setAppearance({ theme }), setAccent: (accent) => isAccent(accent) && setAppearance({ accent }) };
 }

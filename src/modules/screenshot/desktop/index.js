@@ -8,7 +8,7 @@ const { ok, fail } = require("../../../shared/desktop/shell");
 
 const SHOWN = 60; // newest ones shown in the app
 
-module.exports = function screenshotModule({ emit, awayFromScreen }) {
+module.exports = function screenshotModule({ emit, awayFromScreen, outOfPicture }) {
   const folder = () => path.join(app.getPath("pictures"), "Jarvis Screenshots");
   const thumbs = new Map(); // "name:time" -> small picture
 
@@ -25,7 +25,7 @@ module.exports = function screenshotModule({ emit, awayFromScreen }) {
       width: Math.round(display.size.width * display.scaleFactor),
       height: Math.round(display.size.height * display.scaleFactor),
     };
-    const sources = await desktopCapturer.getSources({ types: ["screen"], thumbnailSize: size });
+    const sources = await outOfPicture(() => desktopCapturer.getSources({ types: ["screen"], thumbnailSize: size }));
     const source = sources.find((s) => s.display_id === String(display.id)) || sources[0];
     if (!source) return fail("No screen to capture");
     fs.mkdirSync(folder(), { recursive: true });

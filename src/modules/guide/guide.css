@@ -1,0 +1,5 @@
+.guide { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.875rem; }
+.guide li { display: flex; align-items: center; gap: 0.75rem; }
+.guide b { display: block; font-size: 0.8125rem; font-weight: 500; }
+.guide small { display: block; font-size: 0.75rem; color: var(--muted); }
+.guide-count { margin-right: auto; font-size: 0.75rem; color: var(--muted); }

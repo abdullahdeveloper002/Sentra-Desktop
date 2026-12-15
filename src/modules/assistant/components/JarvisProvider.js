@@ -330,8 +330,22 @@ export function JarvisProvider({ pc, children }) {
       speak(event.text); // it is only spoken here: the bell in the top bar keeps the text
     } else if (event.type === "toggle-listen") {
       toggleListening();
+    } else if (event.type === "mini-send") {
+      send(event.text);
+    } else if (event.type === "mini-quiet") {
+      stopSpeaking();
     }
   };
+
+  // the small Jarvis shows the last question and answer of this same conversation
+  useEffect(() => {
+    const asked = messages.findLastIndex((m) => m.role === "user");
+    pc.miniShare?.({
+      listen, mode, busy, speaking, transcribing,
+      question: messages[asked]?.text ?? "",
+      reply: asked < 0 ? "" : messages.slice(asked + 1).map((m) => m.text).join(" "),
+    });
+  }, [pc, messages, listen, mode, busy, speaking, transcribing]);
 
   useEffect(() => {
     const unsubscribe = pc.onEvent((event) => onEvent.current(event));

@@ -37,7 +37,7 @@ function ConfirmBox({ request, onAnswer }) {
   );
 }
 
-export default function ConfirmDialog({ pc }) {
+export default function ConfirmDialog({ pc, onAsking }) {
   const [queue, setQueue] = useState([]);
 
   useEffect(
@@ -50,6 +50,11 @@ export default function ConfirmDialog({ pc }) {
   );
 
   const request = queue[0];
+  const asking = Boolean(request);
+  useEffect(() => {
+    onAsking?.(asking);
+  }, [asking, onAsking]);
+
   if (!request) return null;
 
   return (

@@ -74,9 +74,9 @@ module.exports = function settingsModule({ emit, services }) {
       const reading = { battery: settings.on ? await readBattery() : null, memory };
       const result = decide(state, reading, settings, Date.now());
       state = result.state;
-      for (const text of result.said) {
+      for (const { text, page } of result.said) {
         new Notification({ title: "Jarvis", body: text }).show();
-        emit({ type: "say", text, kind: "warning" });
+        emit({ type: "say", text, kind: "warning", page });
       }
     } finally {
       checking = false;

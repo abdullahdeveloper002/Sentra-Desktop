@@ -18,6 +18,7 @@ import { JarvisProvider } from "@/modules/assistant/components/JarvisProvider";
 import AutoListen from "@/modules/assistant/components/AutoListen";
 import MicStatus from "@/modules/assistant/components/MicStatus";
 import NotificationBell from "@/modules/notifications/components/NotificationBell";
+import Guide from "@/modules/guide/components/Guide";
 import CommandPalette from "@/modules/palette/components/CommandPalette";
 import { StatsProvider } from "@/modules/dashboard/components/StatsProvider";
 import SideHealth from "@/modules/dashboard/components/SideHealth";
@@ -40,6 +41,7 @@ export default function Home() {
   const [intent, setIntent] = useState(null); // why a page was opened, e.g. a file to find
   const [toast, setToast] = useState(null);
   const [searching, setSearching] = useState(false);
+  const [guide, setGuide] = useState(false); // the three first-time screens
   const [collapsed, setCollapsed] = useState(false); // the person's choice
   const [narrow, setNarrow] = useState(false); // small window: always collapsed
 
@@ -66,6 +68,7 @@ export default function Home() {
 
   useEffect(() => {
     setPc(window.pc ?? false);
+    setGuide(!localStorage.getItem("guide.done"));
   }, []);
 
   useEffect(() => {
@@ -142,13 +145,13 @@ export default function Home() {
                 <h1>{current.label}</h1>
               </div>
               <div className="topbar-actions">
-                <NotificationBell pc={pc} />
+                <NotificationBell pc={pc} onNavigate={goTo} />
                 <ThemeButton />
                 <MicStatus />
               </div>
             </header>
             <main className="content">
-              <current.View pc={pc} notify={notify} onNavigate={goTo} intent={intent} />
+              <current.View pc={pc} notify={notify} onNavigate={goTo} onGuide={() => setGuide(true)} intent={intent} />
             </main>
           </div>
           {!narrow && (
@@ -164,6 +167,14 @@ export default function Home() {
           )}
           {searching && (
             <CommandPalette pc={pc} pages={PAGES} notify={notify} onNavigate={goTo} onClose={() => setSearching(false)} />
+          )}
+          {guide && (
+            <Guide
+              onClose={() => {
+                localStorage.setItem("guide.done", "1");
+                setGuide(false);
+              }}
+            />
           )}
           <ConfirmDialog pc={pc} />
           <Tooltip />

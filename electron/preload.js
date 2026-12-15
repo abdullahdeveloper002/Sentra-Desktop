@@ -38,6 +38,17 @@ contextBridge.exposeInMainWorld("pc", {
   speakText: call("pc:tts:speak"),
   warmVoice: call("pc:tts:warm"),
 
+  // the small Jarvis (electron/mini.js)
+  miniShare: call("pc:mini:share"),
+  miniState: call("pc:mini:state"),
+  miniResize: call("pc:mini:resize"),
+  miniToggle: call("pc:mini:toggle"),
+  miniClose: call("pc:mini:close"),
+  miniSend: call("pc:mini:send"),
+  miniListen: call("pc:mini:listen"),
+  miniQuiet: call("pc:mini:quiet"),
+  miniOpenApp: call("pc:mini:open-app"),
+
   // timers and "later"
   listTimers: call("pc:timers:list"),
   startTimer: call("pc:timers:start"),
