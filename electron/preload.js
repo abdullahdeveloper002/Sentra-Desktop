@@ -18,6 +18,12 @@ contextBridge.exposeInMainWorld("pc", {
   killProcess: call("pc:proc:kill"),
   aiStatus: call("pc:ai:status"),
 
+  // what Jarvis learned from your answers
+  listLearned: call("pc:learned:list"),
+  removeLearned: call("pc:learned:remove"),
+  restoreLearned: call("pc:learned:restore"),
+  clearLearned: call("pc:learned:clear"),
+
   // the assistant
   command: call("pc:command"),
   startListening: call("pc:voice:start"),

@@ -8,7 +8,7 @@ const { userStore } = require("../../../shared/desktop/store");
 const { createStartup } = require("./startup");
 const { decide } = require("./warnings");
 
-const DEFAULTS = { askFirst: true, keepRunning: false, listenOnStart: false, warnings: { on: true, battery: 20, memory: 90 } };
+const DEFAULTS = { askFirst: true, aiFirst: true, learn: true, keepRunning: false, listenOnStart: false, warnings: { on: true, battery: 20, memory: 90 } };
 
 module.exports = function settingsModule({ emit, services }) {
   const store = userStore("settings.json", DEFAULTS);
@@ -28,6 +28,8 @@ module.exports = function settingsModule({ emit, services }) {
     const percent = (value, old) => (Number.isInteger(value) && value >= 5 && value <= 99 ? value : old);
     const next = {
       askFirst: flag(patch?.askFirst, current.askFirst),
+      aiFirst: flag(patch?.aiFirst, current.aiFirst),
+      learn: flag(patch?.learn, current.learn),
       keepRunning: flag(patch?.keepRunning, current.keepRunning),
       listenOnStart: flag(patch?.listenOnStart, current.listenOnStart),
       warnings: {

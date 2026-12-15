@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Trash2 } from "lucide-react";
 import "@/modules/settings/settings.css";
 import Switch from "@/shared/components/Switch";
 import Dropdown from "@/shared/components/Dropdown";
@@ -63,6 +63,71 @@ function Appearance() {
   );
 }
 
+const DOES = {
+  launch: "Open", chrome: "Chrome profile", folder: "Open folder", website: "Open website", search: "Search",
+  volume: "Volume", brightness: "Brightness", media: "Music", screenshot: "Screenshot", desktop: "Show desktop",
+  timer: "Timer", note: "Note", find: "Find file", dark: "Dark mode", routine: "Routine", shortcut: "Shortcut",
+};
+const doing = (actions) => actions.map((a) => `${DOES[a.type] ?? a.type}${a.value ? `: ${a.value.replace(/^add:/, "")}` : ""}`).join(" + ");
+
+// the sentences Jarvis learned from your Yes and Cancel answers
+function Learned({ pc, notify }) {
+  const [items, setItems] = useState(null);
+  // an app that was started before this feature existed has no listLearned yet: show nothing
+  const refresh = () => (typeof pc.listLearned === "function" ? pc.listLearned().then(setItems).catch(() => setItems(false)) : setItems(false));
+  useEffect(() => {
+    refresh();
+  }, [pc]);
+
+  if (items === null || items === false) return null; // an older copy of the app has nothing to show yet
+
+  async function forget(entry) {
+    const r = await pc.removeLearned(entry.id);
+    if (!r.ok) return refresh();
+    setItems((list) => list.filter((e) => e.id !== entry.id));
+    notify("Forgotten", false, { label: "Undo", run: async () => { await pc.restoreLearned(r.entry); refresh(); } });
+  }
+
+  async function forgetAll() {
+    const r = await pc.clearLearned();
+    setItems([]);
+    notify("Jarvis forgot everything it learned", false, {
+      label: "Undo",
+      run: async () => {
+        for (const entry of r.entries) await pc.restoreLearned(entry);
+        refresh();
+      },
+    });
+  }
+
+  return (
+    <>
+      <h2 className="group-title">What Jarvis learned</h2>
+      <section className="card rows">
+        {items.length === 0 ? (
+          <p className="pref muted small">Nothing yet. When you say Yes to something Jarvis chose, it is remembered here. Everything stays on this laptop.</p>
+        ) : (
+          <>
+            {items.map((e) => (
+              <div className="pref" key={e.id}>
+                <div>
+                  <b>“{e.said}”</b>
+                  <small>{e.no ? "You said No to: " : ""}{doing(e.actions)}{!e.no && e.count > 1 ? ` · ${e.count} times` : ""}</small>
+                </div>
+                <button className="btn ghost danger small icon" aria-label="Forget this" data-tip="Forget this" onClick={() => forget(e)}><Trash2 size={13} /></button>
+              </div>
+            ))}
+            <div className="pref">
+              <small>{items.length} thing{items.length === 1 ? "" : "s"} learned</small>
+              <button className="btn small" onClick={forgetAll}>Forget everything</button>
+            </div>
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
 // when this app asks first, how it starts and when it speaks up
 function AppSettings({ pc, notify }) {
   const [settings, setSettings] = useState(null);
@@ -94,6 +159,17 @@ function AppSettings({ pc, notify }) {
           <Switch on={settings.askFirst} label="Ask before every task" onChange={(v) => change({ askFirst: v })} />
         </Row>
       </section>
+
+      <h2 className="group-title">Understanding</h2>
+      <section className="card rows">
+        <Row title="Understand with AI first" text="Your local AI (Ollama) reads what you say. The fixed rules help when it is off.">
+          <Switch on={settings.aiFirst} label="Understand with AI first" onChange={(v) => change({ aiFirst: v })} />
+        </Row>
+        <Row title="Learn from my answers" text="Yes teaches Jarvis your words. No teaches it what you do not want.">
+          <Switch on={settings.learn} label="Learn from my answers" onChange={(v) => change({ learn: v })} />
+        </Row>
+      </section>
+      <Learned pc={pc} notify={notify} />
 
       <h2 className="group-title">Startup</h2>
       <section className="card rows">

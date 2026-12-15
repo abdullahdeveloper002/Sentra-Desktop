@@ -197,7 +197,7 @@ Timers and "later" actions only run while the app is running. Turn on
 
 Settings → **This app** → **Appearance**:
 
-- **Theme:** Windows (same as the PC), Light or Dark.
+- **Theme:** Light or Dark. (The first time, it starts with what Windows uses.)
 - **Accent colour:** Green (the original), Teal, Blue, Violet, Rose, Orange or Graphite.
   It changes the buttons, switches, highlights, charts and the logo inside the app. The choice
   is remembered, and it shows from the very first moment the app opens.
@@ -207,22 +207,40 @@ The app icon in the taskbar and the Start Menu stays green.
 ## Around the app
 
 - **Ctrl + K** searches pages, apps and actions, or hands a sentence to Jarvis.
-- The moon / sun button at the top also changes the theme.
+- The moon / sun button at the top switches between light and dark with one click.
 - **Ctrl + B**, or the round button on the line next to the sidebar, collapses or expands the sidebar.
 - **Apps** and **Programs** show cards or a list; switch at the top right.
 - The bottom of the sidebar shows processor and memory use.
 
 ## Optional: a smarter brain with Ollama
 
-Without Ollama, Jarvis understands the commands above. With it, you can also chat and
-phrase things any way you like.
+Without Ollama, Jarvis understands the commands above. With it, Jarvis **understands first and
+learns from you**, and you can also chat and phrase things any way you like.
 
 1. Install from https://ollama.com/download
 2. Run `ollama pull llama3.2`
 3. Close Sentra Desktop completely and open it again.
 
-The app notices it by itself. On a PC with little memory and no graphics card, answers will be slow.
-`llama3.2` (about 2 GB) is a good size for a laptop with 16 GB of memory.
+The app notices it by itself and loads the model in the background a few seconds after it starts,
+so the first answer is not slow. On a PC with little memory and no graphics card, answers take
+a few seconds. `llama3.2` (about 2 GB) is a good size for a laptop with 16 GB of memory.
+
+### How it understands and learns
+
+Settings → **This app** → **Understanding**:
+
+- **Understand with AI first** (on): the local AI reads what you say and picks a task. Plain
+  questions about the PC ("what time is it", "battery?") and "stop talking" are answered at once.
+  If the AI is off, or only talks and does nothing, the fixed voice rules do the task. Turn this off
+  and the rules go first, like before.
+- **Learn from my answers** (on): every **Yes** you press teaches Jarvis what your words mean.
+  Every **Cancel** teaches it what you do not want. The next time you say something similar, the
+  AI sees your earlier answers. A sentence you said Yes to twice is done at once, without waiting for the AI.
+- **What Jarvis learned** lists everything it remembers. Remove one thing (with Undo) or **Forget everything**.
+
+Safety stays the same: the AI can only choose from the fixed list of tasks, Jarvis still asks
+Yes / Cancel first, and shutting down, restarting, scheduling and closing programs are never learned.
+What it learns is saved in a file on this computer only (`learned.json` in the app data folder).
 
 ## If something doesn't work
 

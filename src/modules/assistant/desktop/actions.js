@@ -119,7 +119,8 @@ function createActions({ services, emit, confirm }) {
       if (ask && !(await confirm(ask.message, ask.detail, "ask"))) {
         return { label: ask.message.replace(/\?$/, ""), ok: false, error: "Cancelled" };
       }
-      return await run(type, wanted);
+      const result = await run(type, wanted);
+      return ask ? { ...result, approved: true } : result; // approved = you pressed Yes
     } catch (err) {
       return { label: type, ok: false, error: err.message };
     }
