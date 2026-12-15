@@ -138,16 +138,6 @@ export default function Home() {
           <Sidebar pages={PAGES} current={page} onSelect={goTo} collapsed={small} footer={<SideHealth />} />
           <div className="main">
             <header className="topbar">
-              {!narrow && (
-                <button
-                  className="bar-toggle"
-                  onClick={toggleSidebar}
-                  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                  data-tip={collapsed ? "Expand sidebar (Ctrl + B)" : "Collapse sidebar (Ctrl + B)"}
-                >
-                  {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-                </button>
-              )}
               <div className="topbar-title">
                 <h1>{current.label}</h1>
               </div>
@@ -160,6 +150,17 @@ export default function Home() {
               <current.View pc={pc} ai={ai} notify={notify} onNavigate={goTo} intent={intent} />
             </main>
           </div>
+          {!narrow && (
+            <button
+              className="edge-toggle"
+              onClick={toggleSidebar}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              data-tip={collapsed ? "Expand sidebar (Ctrl + B)" : "Collapse sidebar (Ctrl + B)"}
+              data-tip-side="right"
+            >
+              {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+            </button>
+          )}
           {searching && (
             <CommandPalette pc={pc} pages={PAGES} notify={notify} onNavigate={goTo} onClose={() => setSearching(false)} />
           )}

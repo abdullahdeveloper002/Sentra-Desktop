@@ -2,27 +2,83 @@
   "name": "pc-control-center",
   "version": "1.0.0",
   "private": true,
-  "description": "A desktop app (Electron + Next.js) to monitor and control this Windows laptop, with a local Ollama AI assistant",
+  "description": "Sentra Desktop: a desktop app (Electron + Next.js) to monitor and control this Windows laptop, with the Jarvis voice assistant",
+  "author": "Abdullah Desktop",
   "main": "electron/main.js",
   "scripts": {
     "dev": "concurrently -k -n next,app \"node scripts/next.mjs dev -p 4851\" \"wait-on http://localhost:4851 && cross-env ELECTRON_DEV=1 electron .\"",
     "build": "node scripts/next.mjs build",
     "start": "npm run build && electron .",
-    "test": "node --test \"src/modules/**/*.test.js\""
+    "test": "node --test \"src/modules/**/*.test.js\"",
+    "dist": "npm run build && electron-builder --win msi",
+    "pack": "npm run build && electron-builder --win --dir",
+    "dist:nsis": "npm run build && electron-builder --win nsis"
   },
-  "dependencies": {
+  "dependencies": {},
+  "devDependencies": {
     "@fontsource-variable/red-hat-mono": "5.3.1",
     "@fontsource/poppins": "5.3.1",
-    "lucide-react": "1.88.0",
-    "next": "16.5.1",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
     "@next/swc-wasm-nodejs": "16.5.1",
     "concurrently": "^9.0.0",
     "cross-env": "^7.0.3",
     "electron": "^40.0.0",
+    "electron-builder": "^26.18.0",
+    "lucide-react": "1.88.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "wait-on": "^9.0.0"
+  },
+  "build": {
+    "appId": "com.sentra.desktop",
+    "productName": "Sentra Desktop",
+    "copyright": "Sentra Desktop",
+    "asar": false,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "package.json",
+      "electron/**",
+      "out/**",
+      "build/icon.png",
+      "src/**/desktop/**",
+      "src/modules/system/links.json",
+      "!**/*.test.js"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "msi",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Sentra Desktop",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Sentra-Desktop-Setup-${version}.${ext}"
+    },
+    "msi": {
+      "oneClick": false,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "artifactName": "Sentra-Desktop-Setup-${version}.${ext}",
+      "warningsAsErrors": false,
+      "additionalLightArgs": [
+        "-sval"
+      ]
+    }
   }
 }

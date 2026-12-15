@@ -26,6 +26,8 @@ const systemModule = require("../src/modules/system/desktop");
 const assistantModule = require("../src/modules/assistant/desktop");
 
 registerAppScheme();
+// the installed app's name in notifications and the taskbar (must match "appId" in package.json)
+if (app.isPackaged) app.setAppUserModelId("com.sentra.desktop");
 if (!app.requestSingleInstanceLock()) app.quit(); // only one copy at a time
 
 const context = { confirm, emit, awayFromScreen };

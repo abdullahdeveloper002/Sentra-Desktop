@@ -1,6 +1,6 @@
 "use client";
 
-import { MonitorCog } from "lucide-react";
+import Logo from "@/shared/components/Logo";
 
 // The menu on the left. Pages with the same `group` sit together. When
 // `collapsed` it shows icons only, with the names as tooltips.
@@ -27,7 +27,7 @@ export default function Sidebar({ pages, current, onSelect, footer, collapsed })
   return (
     <aside className="sidebar">
       <div className="brand">
-        <div className="brand-logo"><MonitorCog size={18} /></div>
+        <Logo size={28} />
         <span className="brand-text">Sentra Desktop</span>
       </div>
 

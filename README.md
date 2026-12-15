@@ -15,6 +15,30 @@ npm start
 update that way: after a change in `electron/` or any `desktop/` folder, press Ctrl + C and
 start it again.
 
+## Make an installer
+
+```
+npm run dist
+```
+
+This builds `release\Sentra-Desktop-Setup-1.0.0.msi` (about 105 MB). Copy that one file to
+any Windows 10 or 11 PC and double-click it: a short wizard installs **Sentra Desktop** for the
+signed-in person (no administrator needed), adds Start Menu and Desktop shortcuts, and it shows as
+"Sentra Desktop" in Task Manager. Change `version` in `package.json` before making a new one.
+Run the command in PowerShell or Command Prompt.
+
+- **Your data stays.** Routines, notes and settings live in `%APPDATA%\pc-control-center`,
+  the same place as `npm run dev`, and removing the app does not delete them.
+- **Warnings on other PCs.** The installer is not signed, so Windows SmartScreen says "Windows
+  protected your PC": click *More info*, then *Run anyway*. To remove the warning the file must be
+  signed with a code-signing certificate (bought from a certificate company; set it up in
+  electron-builder).
+- **Smart App Control.** A PC with Smart App Control **on** (like this one) refuses to start any new,
+  unsigned program, including the installer and the installed app. Signing is the fix. Turning
+  Smart App Control off also works, but Windows cannot turn it back on later.
+- `npm run dist:nsis` makes a single-click `.exe` installer instead. It needs a PC with Smart
+  App Control off, because it has to run the program it just built.
+
 ## Talk to Jarvis
 
 1. Open the **Jarvis** page and press the round microphone button (or **Ctrl + Alt + J**).

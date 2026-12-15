@@ -51,6 +51,7 @@ function createWindow({ hidden = false, stayInTray = () => false } = {}) {
     minWidth: Math.min(640, width),
     minHeight: Math.min(440, height),
     title: "Sentra Desktop",
+    icon: path.join(__dirname, "..", "build", "icon.png"),
     backgroundColor: dark ? "#161618" : "#f6f8f7",
     // no Windows title bar: the app's own top bar holds the window buttons
     titleBarStyle: "hidden",
