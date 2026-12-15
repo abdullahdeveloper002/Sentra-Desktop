@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Timer, BellRing, Power, X, Play } from "lucide-react";
 import "@/modules/timers/timers.css";
+import { report } from "@/shared/report";
 import { useLive } from "@/shared/useLive";
 import EmptyState from "@/shared/components/EmptyState";
 import Meter from "@/shared/components/Meter";
@@ -60,10 +61,8 @@ export default function Timers({ pc, notify }) {
   }
 
   async function later(mins) {
-    const r = await pc.schedulePower(action, mins * 60);
+    await report(notify, pc.schedulePower(action, mins * 60), "Scheduled");
     setNow(Date.now());
-    if (r.ok) notify("Scheduled");
-    else if (r.error !== "Cancelled") notify(r.error, true);
   }
 
   async function cancel(id) {

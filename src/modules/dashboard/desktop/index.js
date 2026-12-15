@@ -42,15 +42,14 @@ module.exports = function dashboardModule() {
     const used = total - os.freemem();
     lastStats = {
       cpu: cpuPercent(),
-      cpuName: os.cpus()[0].model.trim(),
-      threads: os.cpus().length,
+      cpuName: lastCpu[0].model.trim(), // cpuPercent() has just read these
+      threads: lastCpu.length,
       memUsedGb: used / 1024 ** 3,
       memTotalGb: total / 1024 ** 3,
       memPercent: Math.round((used / total) * 100),
       disk: await diskInfo(),
       uptimeHours: os.uptime() / 3600,
       host: os.hostname(),
-      user: os.userInfo().username,
       platform: `${os.type()} ${os.release()}`,
     };
     return lastStats;

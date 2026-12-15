@@ -4,7 +4,7 @@
 
 const { shell } = require("electron");
 const path = require("node:path");
-const { run, ok, fail } = require("../../../shared/desktop/shell");
+const { run, powershellFile, ok, fail } = require("../../../shared/desktop/shell");
 const { parsePlans, parseTimeout, parseRadios, startupName } = require("./parse");
 const LINKS = require("../links.json");
 
@@ -16,8 +16,7 @@ const TIMEOUTS = {
 const LOOK = ["dark", "extensions", "hidden"];
 
 const script = (file, args = [], env) =>
-  run("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(__dirname, file), ...args],
-    env && { env: { ...process.env, ...env } });
+  powershellFile(path.join(__dirname, file), args, env && { env: { ...process.env, ...env } });
 
 // every handler answers { ok, ... } instead of throwing
 const safely = (task) => async (...args) => {

@@ -10,6 +10,7 @@ import ActivityChart from "@/modules/dashboard/components/ActivityChart";
 import { useStats } from "@/modules/dashboard/components/StatsProvider";
 import Meter from "@/shared/components/Meter";
 import { usePolling } from "@/shared/hooks";
+import { report } from "@/shared/report";
 import { cpuName, level, programName, size, uptime, windowsName } from "@/shared/format";
 
 const TONE_WORDS = { warn: "High", danger: "Critical" };
@@ -73,20 +74,7 @@ export default function Dashboard({ pc, notify, onNavigate }) {
   const { stats, history, battery } = useStats();
   const [programs, setPrograms] = useState(null);
 
-  usePolling(async () => setPrograms(await pc.listProcesses()), 10000);
-
-  async function quick(fn, doneText) {
-    const r = await fn();
-    if (r.ok === false || r.error) {
-      if (r.error !== "Cancelled") notify(r.error ?? "That didn't work", true);
-    } else notify(doneText);
-  }
-
-  async function screenshot() {
-    const r = await pc.command("take a screenshot", []);
-    const done = r.results?.[0];
-    notify(done?.ok ? "Screenshot saved in Pictures" : done?.error ?? "Could not take a screenshot", !done?.ok);
-  }
+  usePolling(async () => setPrograms(await pc.listProcesses()), 10000, { onlyVisible: true });
 
   const topFive = programs?.slice(0, 5) ?? [];
   const biggest = topFive[0]?.mb || 1;
@@ -166,10 +154,10 @@ export default function Dashboard({ pc, notify, onNavigate }) {
 
       <section className="card quick">
         <div className="btn-row">
-          <button className="btn" onClick={() => quick(() => pc.power("lock"), "Locked")}><Lock size={15} /> Lock</button>
-          <button className="btn" onClick={() => quick(() => pc.volume("togglemute"), "Sound changed")}><VolumeX size={15} /> Mute</button>
-          <button className="btn" onClick={screenshot}><Camera size={15} /> Screenshot</button>
-          <button className="btn" onClick={() => quick(() => pc.launch("taskmanager"), "Task Manager opened")}><Activity size={15} /> Task Manager</button>
+          <button className="btn" onClick={() => report(notify, pc.power("lock"), "Locked")}><Lock size={15} /> Lock</button>
+          <button className="btn" onClick={() => report(notify, pc.volume("togglemute"), "Sound changed")}><VolumeX size={15} /> Mute</button>
+          <button className="btn" onClick={() => report(notify, pc.takeShot(), "Screenshot saved in Pictures")}><Camera size={15} /> Screenshot</button>
+          <button className="btn" onClick={() => report(notify, pc.launch("taskmanager"), "Task Manager opened")}><Activity size={15} /> Task Manager</button>
         </div>
         <dl className="device">
           <div><dt>Device</dt><dd>{stats?.host ?? "–"}</dd></div>

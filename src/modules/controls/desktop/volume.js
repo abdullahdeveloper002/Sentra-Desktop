@@ -1,15 +1,12 @@
 // The real Windows speaker level (see audio.ps1).
 
 const path = require("node:path");
-const { run, ok, fail } = require("../../../shared/desktop/shell");
+const { powershellFile, ok, fail } = require("../../../shared/desktop/shell");
 
 const SCRIPT = path.join(__dirname, "audio.ps1");
 
 async function audio(action, value = 0) {
-  const out = await run("powershell.exe", [
-    "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-    "-File", SCRIPT, "-Action", action, "-Value", String(value),
-  ]);
+  const out = await powershellFile(SCRIPT, ["-Action", action, "-Value", String(value)]);
   return JSON.parse(out.trim()); // { level, muted }
 }
 

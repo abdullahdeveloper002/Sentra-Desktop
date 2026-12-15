@@ -157,4 +157,4 @@ function createMemory({ store, max = 200, now = Date.now }) {
   };
 }
 
-module.exports = { createMemory, normalize, similarity, signature, NEVER };
+module.exports = { createMemory, normalize, similarity };

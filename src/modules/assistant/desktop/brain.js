@@ -7,8 +7,7 @@
 const rules = require("./rules");
 const ai = require("./ai");
 
-const ACK = ["Right away.", "On it.", "Done.", "Certainly.", "Consider it done."];
-const ack = () => ACK[Math.floor(Math.random() * ACK.length)];
+const ack = require("./ack");
 
 async function runPlan(steps, actions) {
   const replies = [];

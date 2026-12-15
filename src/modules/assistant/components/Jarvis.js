@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp, Mic, MicOff, Volume2, Square, AudioLines, Play, Check, X,
   Activity, Timer, Camera, StickyNote, AppWindow, HelpCircle, ShieldCheck,
-  VolumeX, Zap, SlidersHorizontal, Download, Trash2, Eraser,
+  Zap, SlidersHorizontal, Download, Trash2, Eraser,
 } from "lucide-react";
 import { useJarvis } from "@/modules/assistant/components/JarvisProvider";
 import Slider from "@/shared/components/Slider";
 import Dropdown from "@/shared/components/Dropdown";
+import Switch from "@/shared/components/Switch";
 import "@/modules/assistant/assistant.css";
 
 const STARTERS = [
@@ -76,7 +77,7 @@ function NaturalVoice({ j }) {
     <div className="setting">
       <div className="setting row">
         <span className="label">Natural voice</span>
-        <button className="switch" role="switch" aria-checked={j.better} aria-label="Natural voice" onClick={() => j.setBetter(!j.better)} />
+        <Switch on={j.better} label="Natural voice" onChange={j.setBetter} />
       </div>
       {j.better && j.betterProblem && <p className="notice">{j.betterProblem}</p>}
       <div className="pack-line">
@@ -89,8 +90,9 @@ function NaturalVoice({ j }) {
 
 // The assistant screen: one big voice circle in the middle, a text box under it.
 // Voice settings live in a small panel that opens from the button at the top right.
-export default function Jarvis({ ai }) {
+export default function Jarvis({ pc }) {
   const j = useJarvis();
+  const [ai, setAi] = useState(null); // only shown in the voice settings, so only asked for there
   const [input, setInput] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const endRef = useRef(null);
@@ -104,6 +106,7 @@ export default function Jarvis({ ai }) {
 
   useEffect(() => {
     if (!settingsOpen) return;
+    pc.aiStatus().then(setAi).catch(() => {});
     const onKey = (e) => e.key === "Escape" && setSettingsOpen(false);
     // a click anywhere else closes the panel (the button itself toggles it)
     const onPointer = (e) => {
@@ -116,7 +119,7 @@ export default function Jarvis({ ai }) {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
     };
-  }, [settingsOpen]);
+  }, [pc, settingsOpen]);
 
   const state = stateOf(j);
   const on = j.listen === "listening" || j.listen === "starting";
@@ -124,7 +127,7 @@ export default function Jarvis({ ai }) {
   const speakersMuted = j.volume && (j.volume.muted || j.volume.level === 0);
 
   function submit(e) {
-    e.preventDefault();
+    e?.preventDefault();
     if (j.busy || !input.trim()) return;
     j.send(input);
     setInput("");
@@ -156,7 +159,7 @@ export default function Jarvis({ ai }) {
 
             <div className="setting row">
               <span className="label">Spoken replies</span>
-              <button className="switch" role="switch" aria-checked={j.speakOn} aria-label="Spoken replies" onClick={() => j.setSpeakOn(!j.speakOn)} />
+              <Switch on={j.speakOn} label="Spoken replies" onChange={j.setSpeakOn} />
             </div>
 
             <NaturalVoice j={j} />
@@ -291,7 +294,20 @@ export default function Jarvis({ ai }) {
           </div>
         )}
         <form className="composer" onSubmit={submit}>
-          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask Jarvis to do something…" aria-label="Command" />
+          <textarea
+            rows={1}
+            maxLength={1000}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter sends, Shift + Enter starts a new line
+              if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+              e.preventDefault();
+              submit();
+            }}
+            placeholder="Ask Jarvis to do something…"
+            aria-label="Command"
+          />
           <button type="button" className={"btn icon ghost" + (on ? " live" : "")} onClick={j.toggleListening} aria-label={on ? "Stop listening" : "Start listening"}>
             {on ? <Mic size={16} /> : <MicOff size={16} />}
           </button>

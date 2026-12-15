@@ -9,7 +9,7 @@ import { cleanTranscript, isWake, sentences } from "@/modules/assistant/voice-lo
 const JarvisContext = createContext(null);
 export const useJarvis = () => useContext(JarvisContext);
 
-export const WELCOME = {
+const WELCOME = {
   role: "assistant",
   text: "Hello. I'm Jarvis. Press the microphone and say “Jarvis, what can you do?”, or type below.",
 };
@@ -327,8 +327,7 @@ export function JarvisProvider({ pc, children }) {
       setPack(status);
       if (status.installed) setBetterProblem("");
     } else if (event.type === "say") {
-      add({ role: "assistant", text: event.text });
-      speak(event.text);
+      speak(event.text); // it is only spoken here: the bell in the top bar keeps the text
     } else if (event.type === "toggle-listen") {
       toggleListening();
     }

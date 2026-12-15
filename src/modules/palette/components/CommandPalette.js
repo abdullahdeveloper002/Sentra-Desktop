@@ -8,6 +8,7 @@ import { Search, Lock, VolumeX, Camera, Mic, AudioLines, CornerDownLeft, Zap, Gl
 import "@/modules/palette/palette.css";
 import { APPS } from "@/modules/apps/components/catalog";
 import { useJarvis } from "@/modules/assistant/components/JarvisProvider";
+import { report } from "@/shared/report";
 import { useLive } from "@/shared/useLive";
 
 export default function CommandPalette({ pc, pages, notify, onNavigate, onClose }) {
@@ -22,27 +23,21 @@ export default function CommandPalette({ pc, pages, notify, onNavigate, onClose 
     if (!dialog.current.open) dialog.current.showModal();
   }, []);
 
-  async function result(promise, doneText) {
-    const r = await promise;
-    if (r.ok) notify(doneText);
-    else if (r.error !== "Cancelled") notify(r.error ?? "That didn't work", true);
-  }
-
   const listening = jarvis.listen === "listening" || jarvis.listen === "starting";
   const items = [
     ...pages.map((p) => ({ group: "Go to", label: p.label, Icon: p.Icon, run: () => onNavigate(p.id) })),
     { group: "Actions", label: listening ? "Turn the microphone off" : "Turn the microphone on", Icon: Mic, run: jarvis.toggleListening },
-    { group: "Actions", label: "Lock the screen", Icon: Lock, run: () => result(pc.power("lock"), "Locked") },
-    { group: "Actions", label: "Mute or unmute sound", Icon: VolumeX, run: () => result(pc.volume("togglemute"), "Sound changed") },
+    { group: "Actions", label: "Lock the screen", Icon: Lock, run: () => report(notify, pc.power("lock"), "Locked") },
+    { group: "Actions", label: "Mute or unmute sound", Icon: VolumeX, run: () => report(notify, pc.volume("togglemute"), "Sound changed") },
     {
       group: "Actions",
       label: "Take a screenshot",
       Icon: Camera,
-      run: () => result(pc.takeShot(), "Screenshot saved in Pictures"),
+      run: () => report(notify, pc.takeShot(), "Screenshot saved in Pictures"),
     },
-    ...(routines ?? []).map((r) => ({ group: "Routines", label: `Start ${r.name}`, Icon: Zap, run: () => result(pc.runRoutine(r.id), `${r.name} is on`) })),
-    ...(shortcuts ?? []).map((s) => ({ group: "Open app", label: s.name, Icon: s.kind === "website" ? Globe : AppWindow, run: () => result(pc.openShortcut(s.id), `${s.name} opened`) })),
-    ...APPS.map((a) => ({ group: "Open app", label: a.label, Icon: a.Icon, run: () => result(pc.launch(a.id), `${a.label} opened`) })),
+    ...(routines ?? []).map((r) => ({ group: "Routines", label: `Start ${r.name}`, Icon: Zap, run: () => report(notify, pc.runRoutine(r.id), `${r.name} is on`) })),
+    ...(shortcuts ?? []).map((s) => ({ group: "Open app", label: s.name, Icon: s.kind === "website" ? Globe : AppWindow, run: () => report(notify, pc.openShortcut(s.id), `${s.name} opened`) })),
+    ...APPS.map((a) => ({ group: "Open app", label: a.label, Icon: a.Icon, run: () => report(notify, pc.launch(a.id), `${a.label} opened`) })),
   ];
 
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);

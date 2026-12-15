@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import "@/modules/controls/controls.css";
+import { report } from "@/shared/report";
 import Slider from "@/shared/components/Slider";
 import { Lock, Moon, RotateCw, Power, Ban, Volume1, Volume2, VolumeX, Sun, SkipBack, Play, SkipForward } from "lucide-react";
 
@@ -27,13 +28,6 @@ export default function Controls({ pc, notify }) {
     pc.getVolume().then(setVolume);
   }, [pc]);
 
-  async function act(fn, doneText) {
-    const r = await fn();
-    if (r.ok) notify(doneText);
-    else if (r.error !== "Cancelled") notify(r.error, true);
-    return r;
-  }
-
   // wait until a slider stops moving before changing the PC
   function later(name, fn) {
     clearTimeout(timers.current[name]);
@@ -44,7 +38,7 @@ export default function Controls({ pc, notify }) {
   }
 
   async function toggleMute() {
-    const r = await act(() => pc.volume("togglemute"), "Sound changed");
+    const r = await report(notify, pc.volume("togglemute"), "Sound changed");
     if (r.ok) setVolume({ supported: true, level: r.level, muted: r.muted });
   }
 
@@ -91,9 +85,9 @@ export default function Controls({ pc, notify }) {
             </>
           )}
           <div className="media">
-            <button className="btn icon" onClick={() => act(() => pc.media("previous"), "Previous")} aria-label="Previous track" data-tip="Previous"><SkipBack size={15} /></button>
-            <button className="btn primary" onClick={() => act(() => pc.media("playpause"), "Play / pause")}><Play size={15} /> Play / pause</button>
-            <button className="btn icon" onClick={() => act(() => pc.media("next"), "Next")} aria-label="Next track" data-tip="Next"><SkipForward size={15} /></button>
+            <button className="btn icon" onClick={() => report(notify, pc.media("previous"), "Previous")} aria-label="Previous track" data-tip="Previous"><SkipBack size={15} /></button>
+            <button className="btn primary" onClick={() => report(notify, pc.media("playpause"), "Play / pause")}><Play size={15} /> Play / pause</button>
+            <button className="btn icon" onClick={() => report(notify, pc.media("next"), "Next")} aria-label="Next track" data-tip="Next"><SkipForward size={15} /></button>
           </div>
         </section>
 
@@ -131,13 +125,13 @@ export default function Controls({ pc, notify }) {
             <h2>Power</h2>
             <p>Sleep, restart and shut down ask you first</p>
           </div>
-          <button className="btn small ghost" onClick={() => act(() => pc.power("cancel"), "Shutdown cancelled")}>
+          <button className="btn small ghost" onClick={() => report(notify, pc.power("cancel"), "Shutdown cancelled")}>
             <Ban size={13} /> Cancel a shutdown
           </button>
         </div>
         <div className="grid power">
           {POWER.map(({ id, label, hint, Icon, warn }) => (
-            <button key={id} className={"power-item" + (warn ? " warn" : "")} onClick={() => act(() => pc.power(id), `${label} done`)}>
+            <button key={id} className={"power-item" + (warn ? " warn" : "")} onClick={() => report(notify, pc.power(id), `${label} done`)}>
               <span><Icon size={17} /></span>
               <b>{label}</b>
               <small>{hint}</small>

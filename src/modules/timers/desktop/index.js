@@ -23,7 +23,7 @@ module.exports = function timersModule({ emit, confirm, controls }) {
 
   function announce(text) {
     new Notification({ title: "Jarvis", body: text }).show();
-    emit({ type: "say", text });
+    emit({ type: "say", text, kind: "timer" });
   }
 
   function tick() {

@@ -207,6 +207,7 @@ The app icon in the taskbar and the Start Menu stays green.
 ## Around the app
 
 - **Ctrl + K** searches pages, apps and actions, or hands a sentence to Jarvis.
+- The **bell** at the top keeps your timers, reminders and battery / memory warnings. A number shows how many are new.
 - The moon / sun button at the top switches between light and dark with one click.
 - **Ctrl + B**, or the round button on the line next to the sidebar, collapses or expands the sidebar.
 - **Apps** and **Programs** show cards or a list; switch at the top right.
@@ -275,6 +276,7 @@ src/
     system/               Windows settings: Wi-Fi, look, power, startup apps
     programs/             running programs
     notes/                notes
+    notifications/        the bell in the top bar
     timers/               timers, reminders, shut down later
     screenshot/           screenshots and their gallery
     palette/              the Ctrl + K search box

@@ -95,10 +95,7 @@ function createPiper({ paths }) {
       if (!start()) return resolve({ ok: false, error: startError || "not-installed" });
       const timer = setTimeout(() => {
         // stuck: start again next time
-        const proc = child;
-        child = null;
-        proc?.kill();
-        failAll("failed");
+        close();
       }, 60000);
       waiting.push({ resolve, timer });
       child.stdin.write(JSON.stringify({ text }) + "\n");
@@ -116,11 +113,15 @@ function createPiper({ paths }) {
   // open Piper in advance, so the first sentence is not slow
   const warm = () => ({ ok: start(), error: startError || undefined });
 
-  function stop() {
+  function close() {
     const proc = child;
     child = null;
     proc?.kill();
     failAll("failed");
+  }
+
+  function stop() {
+    close();
     fs.rm(temp, { recursive: true, force: true }, () => {});
   }
 

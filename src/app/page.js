@@ -17,6 +17,7 @@ import settings from "@/modules/settings";
 import { JarvisProvider } from "@/modules/assistant/components/JarvisProvider";
 import AutoListen from "@/modules/assistant/components/AutoListen";
 import MicStatus from "@/modules/assistant/components/MicStatus";
+import NotificationBell from "@/modules/notifications/components/NotificationBell";
 import CommandPalette from "@/modules/palette/components/CommandPalette";
 import { StatsProvider } from "@/modules/dashboard/components/StatsProvider";
 import SideHealth from "@/modules/dashboard/components/SideHealth";
@@ -24,7 +25,6 @@ import Sidebar from "@/shared/components/Sidebar";
 import ThemeButton from "@/shared/components/ThemeButton";
 import Tooltip from "@/shared/components/Tooltip";
 import ConfirmDialog from "@/shared/components/ConfirmDialog";
-import { usePolling } from "@/shared/hooks";
 
 // To add a feature: create a folder in src/modules and add it to this list.
 const PAGES = [
@@ -39,7 +39,6 @@ export default function Home() {
   const [page, setPage] = useState(PAGES[0].id);
   const [intent, setIntent] = useState(null); // why a page was opened, e.g. a file to find
   const [toast, setToast] = useState(null);
-  const [ai, setAi] = useState(null);
   const [searching, setSearching] = useState(false);
   const [collapsed, setCollapsed] = useState(false); // the person's choice
   const [narrow, setNarrow] = useState(false); // small window: always collapsed
@@ -112,10 +111,6 @@ export default function Home() {
     return () => clearTimeout(id);
   }, [toast]);
 
-  usePolling(async () => {
-    if (window.pc) setAi(await window.pc.aiStatus());
-  }, 8000);
-
   if (pc === null) return null;
 
   if (pc === false) {
@@ -147,12 +142,13 @@ export default function Home() {
                 <h1>{current.label}</h1>
               </div>
               <div className="topbar-actions">
+                <NotificationBell pc={pc} />
                 <ThemeButton />
                 <MicStatus />
               </div>
             </header>
             <main className="content">
-              <current.View pc={pc} ai={ai} notify={notify} onNavigate={goTo} intent={intent} />
+              <current.View pc={pc} notify={notify} onNavigate={goTo} intent={intent} />
             </main>
           </div>
           {!narrow && (

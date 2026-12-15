@@ -70,6 +70,9 @@ function createWindow({ hidden = false, stayInTray = () => false } = {}) {
   win.webContents.on("did-start-loading", cancelConfirms);
   win.webContents.on("render-process-gone", cancelConfirms);
   win.on("closed", cancelConfirms);
+  // tell the page when nobody can see it (it keeps running, so it can't notice by itself)
+  for (const name of ["minimize", "hide"]) win.on(name, () => emit({ type: "window", visible: false }));
+  for (const name of ["restore", "show"]) win.on(name, () => emit({ type: "window", visible: true }));
   if (!hidden) win.once("ready-to-show", () => win.show());
   win.on("close", (event) => {
     if (quitting || !stayInTray()) return;

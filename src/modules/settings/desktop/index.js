@@ -1,7 +1,7 @@
 // Settings module: asking permission, starting with Windows, staying in the tray,
 // spoken warnings.
 
-const { Notification } = require("electron");
+const { Notification, powerMonitor } = require("electron");
 const os = require("node:os");
 const { ok, fail } = require("../../../shared/desktop/shell");
 const { userStore } = require("../../../shared/desktop/store");
@@ -46,6 +46,22 @@ module.exports = function settingsModule({ emit, services }) {
     return ok({ settings: get() });
   }
 
+  // Reading the battery level starts PowerShell, which is heavy. With the charger in there is
+  // nothing to warn about, and on battery the level moves slowly: every 2 minutes is enough.
+  let battery = null;
+  let batteryAt = 0;
+  async function readBattery() {
+    if (!powerMonitor.isOnBatteryPower()) {
+      battery = null;
+      return { present: true, charging: true };
+    }
+    if (!battery || Date.now() - batteryAt >= 2 * 60 * 1000) {
+      battery = await services.stats.getBattery();
+      batteryAt = Date.now();
+    }
+    return battery;
+  }
+
   // look at the battery and memory every half minute
   let state = {};
   let checking = false;
@@ -55,12 +71,12 @@ module.exports = function settingsModule({ emit, services }) {
     try {
       const settings = read().warnings;
       const memory = Math.round((1 - os.freemem() / os.totalmem()) * 100);
-      const battery = settings.on ? await services.stats.getBattery() : null;
-      const result = decide(state, { battery, memory }, settings, Date.now());
+      const reading = { battery: settings.on ? await readBattery() : null, memory };
+      const result = decide(state, reading, settings, Date.now());
       state = result.state;
       for (const text of result.said) {
         new Notification({ title: "Jarvis", body: text }).show();
-        emit({ type: "say", text });
+        emit({ type: "say", text, kind: "warning" });
       }
     } finally {
       checking = false;

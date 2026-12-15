@@ -180,4 +180,4 @@ function createVoicePack({ dir, emit = () => {}, manifest = MANIFEST, fetchFile 
   return { status, install, cancel, remove, paths: pathsIn(dir) };
 }
 
-module.exports = { createVoicePack, MANIFEST, pathsIn };
+module.exports = { createVoicePack, MANIFEST };

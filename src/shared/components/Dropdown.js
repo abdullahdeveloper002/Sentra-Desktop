@@ -7,7 +7,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 
-export default function Dropdown({ value, options, onChange, label, trigger, tip }) {
+export default function Dropdown({ value, options, onChange, label }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const button = useRef(null);
@@ -40,10 +40,10 @@ export default function Dropdown({ value, options, onChange, label, trigger, tip
     el.style.minWidth = `${Math.max(at.width, 176)}px`;
     const below = at.bottom + el.offsetHeight + 12 < window.innerHeight;
     el.style.top = `${below ? at.bottom + 6 : at.top - el.offsetHeight - 6}px`;
-    const left = trigger ? at.right - el.offsetWidth : at.left;
+    const left = at.left;
     el.style.left = `${Math.max(8, Math.min(left, window.innerWidth - el.offsetWidth - 8))}px`;
     el.focus();
-  }, [open, trigger]);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -86,11 +86,10 @@ export default function Dropdown({ value, options, onChange, label, trigger, tip
       <button
         ref={button}
         type="button"
-        className={trigger ? "btn icon" : "dropdown-button"}
+        className="dropdown-button"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={label}
-        data-tip={open ? undefined : tip}
         onClick={() => (open ? hide() : show())}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -99,12 +98,8 @@ export default function Dropdown({ value, options, onChange, label, trigger, tip
           }
         }}
       >
-        {trigger ?? (
-          <>
-            <span>{options[selected]?.label}</span>
-            <ChevronDown size={14} />
-          </>
-        )}
+        <span>{options[selected]?.label}</span>
+        <ChevronDown size={14} />
       </button>
 
       {open && (

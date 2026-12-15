@@ -13,7 +13,11 @@ function run(file, args, options) {
 const powershell = (script) =>
   run("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script]);
 
+// runs one of our own .ps1 files
+const powershellFile = (file, args = [], options) =>
+  run("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", file, ...args], options);
+
 const ok = (extra = {}) => ({ ok: true, ...extra });
 const fail = (error) => ({ ok: false, error });
 
-module.exports = { run, powershell, ok, fail };
+module.exports = { run, powershell, powershellFile, ok, fail };

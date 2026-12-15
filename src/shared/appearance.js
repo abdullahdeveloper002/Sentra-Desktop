@@ -14,7 +14,7 @@ function windowsTheme() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function readAppearance() {
+function readAppearance() {
   const theme = localStorage.getItem("theme");
   const accent = localStorage.getItem("accent");
   return {
@@ -24,14 +24,14 @@ export function readAppearance() {
 }
 
 // Puts the choice on the page. (The same few lines also run in layout.js before the first paint.)
-export function applyAppearance({ theme, accent }) {
+function applyAppearance({ theme, accent }) {
   const root = document.documentElement;
   root.dataset.theme = theme;
   if (accent === DEFAULT_ACCENT) delete root.dataset.accent;
   else root.dataset.accent = accent;
 }
 
-export function setAppearance(change) {
+function setAppearance(change) {
   const next = { ...readAppearance(), ...change };
   localStorage.setItem("theme", next.theme);
   localStorage.setItem("accent", next.accent);

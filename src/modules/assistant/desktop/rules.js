@@ -315,4 +315,4 @@ function plan(raw, custom) {
   return whole ? { steps: [whole] } : null;
 }
 
-module.exports = { plan, clean, parseDuration, humanizeSeconds, normalizeNumbers, APP_NAMES, SITE_NAMES, FOLDER_NAMES, CLOSE_NAMES };
+module.exports = { plan, clean, parseDuration, humanizeSeconds, CLOSE_NAMES };

@@ -28,4 +28,4 @@ function jsonStore(getFile, fallback) {
 const userStore = (name, fallback) =>
   jsonStore(() => path.join(require("electron").app.getPath("userData"), name), fallback);
 
-module.exports = { jsonStore, userStore };
+module.exports = { userStore };

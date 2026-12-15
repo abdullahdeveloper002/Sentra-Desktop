@@ -14,9 +14,7 @@
     "pack": "npm run build && electron-builder --win --dir",
     "dist:nsis": "npm run build && electron-builder --win nsis"
   },
-  "dependencies": {},
   "devDependencies": {
-    "@fontsource-variable/red-hat-mono": "5.3.1",
     "@fontsource/poppins": "5.3.1",
     "@next/swc-wasm-nodejs": "16.5.1",
     "concurrently": "^9.0.0",
@@ -45,6 +43,7 @@
       "build/icon.png",
       "src/**/desktop/**",
       "src/modules/system/links.json",
+      "src/modules/assistant/voice-logic.js",
       "!**/*.test.js"
     ],
     "win": {

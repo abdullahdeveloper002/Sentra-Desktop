@@ -4,6 +4,7 @@
 // shutdown and restart still show a confirm popup).
 
 const { CLOSE_NAMES } = require("./rules");
+const ack = require("./ack");
 
 const OLLAMA = "http://127.0.0.1:11434";
 const PREFERRED = ["llama3.2", "qwen2.5", "llama3.1", "qwen3", "gemma3", "mistral", "phi4"];
@@ -118,7 +119,6 @@ function seedExamples(appIds, routines) {
 const CLAIMS = /^(taking|adding|added|saving|saved|opening|setting|turning|starting|closing|searching|playing|pausing|muting|showing|reminder set|i('ll| will| have|'ve)? (set|added|saved|opened|started|turned|taken|remind))\b/i;
 const claimsDone = (reply) => CLAIMS.test(String(reply).trim());
 
-const ACK = ["Right away.", "On it.", "Done.", "Certainly."];
 const KEEP = "30m"; // how long Ollama keeps the model ready after it was used
 
 // Loads the model in the background, so the first real question is not slow.
@@ -180,7 +180,7 @@ async function ask({ text, history, services, actions, memory, learn = true }) {
     const done = await carryOut({ text, list: known, services, actions, memory, learn });
     return {
       ok: true, learned: true, informed: done.spoken.length > 0, results: done.results,
-      reply: done.cancelled ? "Okay, cancelled." : done.spoken.join(" ") || ACK[Math.floor(Math.random() * ACK.length)],
+      reply: done.cancelled ? "Okay, cancelled." : done.spoken.join(" ") || ack(),
     };
   }
 

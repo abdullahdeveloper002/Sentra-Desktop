@@ -16,13 +16,7 @@ function paintTitleBar() {
 export default function ThemeButton() {
   const { theme, setTheme } = useAppearance();
 
-  useEffect(() => {
-    paintTitleBar();
-
-    const windows = window.matchMedia("(prefers-color-scheme: dark)");
-    windows.addEventListener("change", paintTitleBar);
-    return () => windows.removeEventListener("change", paintTitleBar);
-  }, [theme]);
+  useEffect(paintTitleBar, [theme]);
 
   const next = theme === "dark" ? "light" : "dark";
   const Icon = theme === "dark" ? Moon : Sun;

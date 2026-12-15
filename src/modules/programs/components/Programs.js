@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Search, RefreshCw, ShieldCheck, ArrowDown } from "lucide-react";
 import { useStats } from "@/modules/dashboard/components/StatsProvider";
 import { usePolling } from "@/shared/hooks";
+import { report } from "@/shared/report";
 import Meter from "@/shared/components/Meter";
 import Dropdown from "@/shared/components/Dropdown";
 import ViewSwitch from "@/shared/components/ViewSwitch";
@@ -25,12 +26,10 @@ export default function Programs({ pc, notify }) {
   async function load() {
     setRows(await pc.listProcesses());
   }
-  usePolling(load, 5000);
+  usePolling(load, 5000, { onlyVisible: true });
 
   async function close(row) {
-    const r = await pc.killProcess(row.name);
-    if (r.ok) notify(`${programName(row.name)} closed`);
-    else if (r.error !== "Cancelled") notify(r.error, true);
+    await report(notify, pc.killProcess(row.name), `${programName(row.name)} closed`);
     load();
   }
 
