@@ -27,7 +27,7 @@ td { padding: 0.45rem 0.75rem; border-top: 1px solid var(--line); font-size: 0.8
 tbody tr:first-child td { border-top: 0; }
 tbody tr:hover { background: var(--surface-2); }
 td.num, th.num { text-align: right; }
-td.num { font-family: var(--mono); color: var(--muted); }
+td.num { font-variant-numeric: tabular-nums; color: var(--muted); }
 th.memory, td.memory { width: 36%; padding-left: 2rem; }
 td.memory > div { display: flex; align-items: center; gap: 0.75rem; }
 td.memory .meter { flex: 1; }

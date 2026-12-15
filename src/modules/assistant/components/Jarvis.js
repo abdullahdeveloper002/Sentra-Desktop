@@ -216,8 +216,8 @@ export default function Jarvis({ ai }) {
             </div>
 
             <div className="setting">
-              <span className="label">Speed <span className="mono muted">{j.rate.toFixed(1)}×</span></span>
-              <Slider min={0.7} max={1.5} step={0.1} value={j.rate} onChange={j.setRate} label="Speaking speed" />
+              <span className="label">Speed <span className="mono muted">{j.rate.toFixed(2)}×</span></span>
+              <Slider min={0.7} max={1.5} step={0.01} value={j.rate} onChange={j.setRate} label="Speaking speed" />
             </div>
           </div>
 

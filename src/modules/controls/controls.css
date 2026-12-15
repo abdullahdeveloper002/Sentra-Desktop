@@ -17,7 +17,7 @@ span.slider-button { cursor: default; border-color: transparent; background: var
 .presets { display: flex; justify-content: space-between; margin: -0.35rem 0 0 3.35rem; }
 .presets button {
   border: 0; border-radius: 2rem; padding: 0.15rem 0.55rem; background: transparent;
-  color: var(--muted); font-family: var(--mono); font-size: 0.75rem;
+  color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.75rem;
 }
 .presets button:hover { background: var(--surface-2); color: var(--text); }
 .presets button.active { background: var(--brand-tint); color: var(--brand-strong); font-weight: 600; }
