@@ -1,19 +1,106 @@
 # Sentra Desktop — with Jarvis
 
-A desktop app (Electron + Next.js) that monitors and controls this Windows laptop.
-Everything runs on the laptop. Your voice is not uploaded anywhere.
+A desktop app (Electron + Next.js) that monitors and controls a Windows laptop, with a voice
+assistant called Jarvis. Everything runs on the laptop. Your voice is not uploaded anywhere.
 
-## Start it
+It works on **Windows 10 and 11 only**.
+
+---
+
+## Use this on another computer
+
+Pick **one** of the two ways. Way 1 is the easiest.
+
+### Way 1 — Copy the installer (no coding tools needed)
+
+1. On this computer, make the installer (once, or again after you change the code):
+
+   ```
+   npm run dist
+   ```
+
+   It makes one file: `release\Sentra-Desktop-Setup-1.0.0.msi`.
+2. Copy that one file to the other computer (USB stick, Google Drive, WhatsApp, anything).
+3. Double-click it and follow the short wizard.
+4. Open **Sentra Desktop** from the Start Menu or the Desktop.
+
+Windows may say **"Windows protected your PC"** because the installer is not signed.
+Click **More info**, then **Run anyway**. See *Warnings on other PCs* below if it is blocked completely.
+
+### Way 2 — Copy the code (to run it, or to keep working on it)
+
+**Step 1. Install Node.js on the other computer.**
+Go to https://nodejs.org and download the **LTS** version (Node 20 or newer). Install it with
+the default options. Then **close and open your terminal again**.
+To check it worked, type `node -v`. You should see a version number.
+
+**Step 2. Copy the project folder.**
+Copy the whole `PC Control Center` folder, but **leave out these four folders**. They are big
+and the computer makes them again by itself:
+
+| Leave out | Why |
+|---|---|
+| `node_modules` | About 880 MB. `npm install` downloads it again. |
+| `.next` | Temporary build files. |
+| `out` | The built app. `npm start` makes it again. |
+| `release` | The installers. |
+
+Easy ways to copy: zip the folder without those four, **or** put it on GitHub (private) and
+use `git clone` on the other computer. The file `.gitignore` already leaves those four out.
+
+**Step 3. Install the parts.** Open a terminal **inside the project folder**. In File Explorer,
+open the folder, click the address bar, type `cmd` and press Enter. Then run:
 
 ```
-cd "C:\Users\Tech SOL\Documents\PC Control Center"
+npm install
+```
+
+This needs the internet and takes a few minutes the first time (it downloads Electron too).
+
+**Step 4. Start it.**
+
+```
 npm start
 ```
 
-`npm start` builds the app and opens it. While changing the code, use `npm run dev`
-(the window updates as you save). Only the screens
-update that way: after a change in `electron/` or any `desktop/` folder, press Ctrl + C and
-start it again.
+`npm start` builds the app and opens it. Next time, you only need Step 4.
+
+> **Changing the code?** Use `npm run dev` instead. The window updates when you save.
+> Only the screens update that way. After a change in `electron/` or in any `desktop/` folder,
+> press Ctrl + C and start it again.
+
+### What is NOT copied (and what to expect on the new computer)
+
+- **Your data.** Routines, notes, shortcuts and settings live in `%APPDATA%\pc-control-center`
+  on each computer. A new computer starts fresh. To move them, copy that folder too, while the
+  app is closed.
+- **Theme and accent colour** are also per computer. Set them again in Settings → This app.
+- **The natural voice** (Whisper + Piper, 155 MB) is downloaded **on each computer**: Jarvis page
+  → the sliders button → **Natural voice** → **Download**. Until then Jarvis uses the voice that
+  comes with Windows.
+- **Ollama** (the smarter brain) is optional and installed separately on each computer. See below.
+- **Chrome profiles** are read from the Chrome on that computer.
+
+### If something goes wrong on the new computer
+
+| What you see | What to do |
+|---|---|
+| `'npm' is not recognized` | Node.js is not installed, or the terminal was open during the install. Install it, then close and open the terminal again. |
+| `running scripts is disabled on this system` (PowerShell) | Use **Command Prompt** (`cmd`) instead, or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once. |
+| `npm install` stops with a network error | Check the internet, then run `npm install` again. It continues where it stopped. |
+| A white window or nothing opens | Run `npm run build` and look at the last lines for an error. |
+| `npm run dev` says port 4851 is busy | Another copy is running. Close it (Task Manager → *Electron*) and try again. |
+| "Failed to load SWC binary" | Already handled: the project falls back to a slower compiler by itself. |
+| Windows blocks the installer or the app | See *Warnings on other PCs* below. |
+
+---
+
+## Start it (on this computer)
+
+```
+cd path\to\PC Control Center
+npm start
+```
 
 ## Make an installer
 
@@ -33,15 +120,16 @@ Run the command in PowerShell or Command Prompt.
   protected your PC": click *More info*, then *Run anyway*. To remove the warning the file must be
   signed with a code-signing certificate (bought from a certificate company; set it up in
   electron-builder).
-- **Smart App Control.** A PC with Smart App Control **on** (like this one) refuses to start any new,
+- **Smart App Control.** A PC with Smart App Control **on** refuses to start any new,
   unsigned program, including the installer and the installed app. Signing is the fix. Turning
-  Smart App Control off also works, but Windows cannot turn it back on later.
+  Smart App Control off also works, but Windows cannot turn it back on later. Running the code
+  with `npm start` (Way 2 above) usually still works on such a PC.
 - `npm run dist:nsis` makes a single-click `.exe` installer instead. It needs a PC with Smart
   App Control off, because it has to run the program it just built.
 
 ## Talk to Jarvis
 
-1. Open the **Jarvis** page and press the round microphone button (or **Ctrl + Alt + J**).
+1. Open the **Jarvis** page and press the big round microphone button (or **Ctrl + Alt + J**).
 2. Wait for **Listening**.
 3. Say **"Jarvis"** and then the command.
 
@@ -49,6 +137,7 @@ Run the command in PowerShell or Command Prompt.
 |---|---|
 | "Jarvis, system status" | Speaks CPU, memory, disk and battery |
 | "Jarvis, open Notepad / Chrome / downloads / YouTube" | Opens it |
+| "Jarvis, open Chrome with my Work profile" | Opens Chrome in that profile (say "new window" for a new one) |
 | "Jarvis, close Chrome" | Closes it (asks first) |
 | "Jarvis, set volume to 40" / "mute" / "louder" | Sound |
 | "Jarvis, brightness 60" / "dim the screen" | Screen |
@@ -74,6 +163,19 @@ Jarvis asks **Yes / Cancel** before it does any task you say or type. Buttons yo
 click yourself run directly. Turn this off in Settings → This app; risky actions
 (shut down, closing programs, deleting) still ask.
 
+### Voice settings
+
+The **sliders button** at the top right of the Jarvis page opens a small panel. Click anywhere
+outside it, or press Esc, to close it.
+
+- **Respond to:** only sentences that start with "Jarvis", or everything. *Everything* acts on
+  every sentence, so use it only in a quiet room.
+- **Spoken replies**, **Voice** and **Speed**.
+- **Natural voice:** a one-time download (155 MB). Whisper understands you much better, and
+  Piper speaks like a person (a British voice). After the download it works offline. If Windows
+  blocks these programs on a PC, Jarvis says so and uses the Windows voice again.
+- **Clear chat:** removes the conversation and goes back to the start screen.
+
 ## The pages
 
 | Page | What you do there |
@@ -86,22 +188,29 @@ click yourself run directly. Turn this off in Settings → This app; risky actio
 | **Screenshots** | See, open and delete your screenshots (deleting uses the Recycle Bin) |
 | **Cleanup** | Remove temporary files older than a day, and empty the Recycle Bin |
 | **Settings → Windows** | Wi-Fi, Bluetooth, dark mode, file extensions, hidden files, power plan, screen and sleep times, apps that start with Windows, and a shortcut to every other Windows setting |
-| **Settings → This app** | Start with Windows, keep running by the clock, spoken warnings |
+| **Settings → This app** | **Appearance** (light / dark and the accent colour), ask-first, start with Windows, keep running by the clock, spoken warnings |
 
 Timers and "later" actions only run while the app is running. Turn on
 **Keep running when I close the window** so they are not lost when you close it.
 
+## Change the colours
+
+Settings → **This app** → **Appearance**:
+
+- **Theme:** Windows (same as the PC), Light or Dark.
+- **Accent colour:** Green (the original), Teal, Blue, Violet, Rose, Orange or Graphite.
+  It changes the buttons, switches, highlights, charts and the logo inside the app. The choice
+  is remembered, and it shows from the very first moment the app opens.
+
+The app icon in the taskbar and the Start Menu stays green.
+
 ## Around the app
 
 - **Ctrl + K** searches pages, apps and actions, or hands a sentence to Jarvis.
-- The theme button at the top offers: same as Windows, light or dark.
-- **Ctrl + B**, or the button at the top of the sidebar, collapses or expands the sidebar.
-- Jarvis's voice panel on the right has its own button to close and reopen it.
+- The moon / sun button at the top also changes the theme.
+- **Ctrl + B**, or the round button on the line next to the sidebar, collapses or expands the sidebar.
 - **Apps** and **Programs** show cards or a list; switch at the top right.
 - The bottom of the sidebar shows processor and memory use.
-
-The **Everything** setting acts on every sentence without the word "Jarvis".
-Use it only in a quiet room.
 
 ## Optional: a smarter brain with Ollama
 
@@ -110,16 +219,20 @@ phrase things any way you like.
 
 1. Install from https://ollama.com/download
 2. Run `ollama pull llama3.2`
+3. Close Sentra Desktop completely and open it again.
 
-The app notices it by itself. On a busy PC with little free memory, answers will be slow.
+The app notices it by itself. On a PC with little memory and no graphics card, answers will be slow.
+`llama3.2` (about 2 GB) is a good size for a laptop with 16 GB of memory.
 
 ## If something doesn't work
 
 - **No spoken replies:** unmute the speakers (the Jarvis page shows a button).
 - **Microphone won't start:** Windows Settings → Privacy & security → Microphone →
   turn on "Let desktop apps access your microphone".
-- **Mishears you:** speak clearly, close to the laptop. The built-in Windows recogniser
-  is English only and less accurate than online assistants.
+- **Mishears you:** download the **Natural voice** (see above), then speak clearly, close to the
+  laptop. The voice that comes with Windows is English only and less accurate.
+- **A change in the code does nothing:** after a change in `electron/` or any `desktop/` folder,
+  stop the app and start it again.
 
 ## Where things are
 
@@ -133,21 +246,21 @@ electron/                 starts the app
 src/
   app/                    the Next.js page and layout
   modules/
-    assistant/            Jarvis: voice, sentences, actions, Ollama
+    assistant/            Jarvis: voice, sentences, actions, Ollama, natural voice
     dashboard/            processor, memory, disk, battery
     controls/             power, volume, brightness, media
-    apps/                 apps, folders, websites, search, your own shortcuts
+    apps/                 apps, folders, websites, search, Chrome profiles, your own shortcuts
     routines/             work mode and other routines
     files/                finding files by name
     cleanup/              temporary files and Recycle Bin
-    settings/             start with Windows, spoken warnings
+    settings/             appearance, start with Windows, spoken warnings
     system/               Windows settings: Wi-Fi, look, power, startup apps
     programs/             running programs
     notes/                notes
     timers/               timers, reminders, shut down later
     screenshot/           screenshots and their gallery
     palette/              the Ctrl + K search box
-  shared/                 sidebar, theme button, design system, small helpers
+  shared/                 sidebar, theme, accent colours, design system, small helpers
 ```
 
 Inside a module:
@@ -162,5 +275,9 @@ Inside a module:
 **To add a feature:** make a folder in `src/modules`. For its PC side, add `desktop/index.js`
 and plug it into `electron/main.js`, and give the screen a function in `electron/preload.js`.
 For its screen, add `index.js` and list it in `src/app/page.js`.
+
+**To add an accent colour:** add a block to `src/shared/styles/base.css` (copy one of the
+`:root[data-accent="..."]` blocks) and a line to `src/shared/accents.js`. `npm test` checks that
+the new colour is easy enough to read in light and dark mode.
 
 Run the tests with `npm test`.

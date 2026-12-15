@@ -18,7 +18,7 @@ async function getStatus() {
   }
 }
 
-const SYSTEM_PROMPT = (stats, appIds) => `You are Jarvis, a calm, witty, polite assistant that controls this Windows laptop.
+const SYSTEM_PROMPT = (stats, appIds, profiles = []) => `You are Jarvis, a calm, witty, polite assistant that controls this Windows laptop.
 Reply with JSON: {"reply": string, "actions": [{"type": string, "value": string}]}.
 
 "reply" is spoken aloud: one to three short sentences, no lists, no markdown, no emojis.
@@ -30,6 +30,7 @@ Allowed actions (type -> value):
 - brightness -> a number 5-100, or "+20" / "-20"
 - media -> playpause | next | previous
 - launch -> ${appIds.join(" | ")}
+- chrome -> the name of a Chrome profile (${profiles.map((p) => p.name).join(" | ") || "none found"}), then "|new" for a new window, e.g. "Work|new"; or just "|new"
 - folder -> downloads | documents | desktop | pictures | music | videos
 - website -> a domain such as "github.com"
 - search -> the words to search for
@@ -42,7 +43,7 @@ Never invent other actions. If something isn't possible, say so in "reply" and l
 Current PC status: CPU ${stats?.cpu ?? "?"}%, memory ${stats?.memPercent ?? "?"}% used, disk ${stats?.disk?.percent ?? "?"}% used.
 Current time: ${new Date().toString()}.`;
 
-const TYPES = ["power", "volume", "brightness", "media", "launch", "folder", "website", "search", "screenshot", "desktop", "timer", "note"];
+const TYPES = ["power", "volume", "brightness", "media", "launch", "chrome", "folder", "website", "search", "screenshot", "desktop", "timer", "note"];
 
 const SCHEMA = {
   type: "object",
@@ -66,7 +67,7 @@ async function ask({ text, history, services, actions }) {
   if (!status.model) return { ok: false, error: "no-model" };
 
   const messages = [
-    { role: "system", content: SYSTEM_PROMPT(services.stats.peekStats(), services.apps.ids) },
+    { role: "system", content: SYSTEM_PROMPT(services.stats.peekStats(), services.apps.ids, services.apps.chromeProfiles()) },
     ...(Array.isArray(history) ? history.slice(-8) : []).map((m) => ({
       role: m.role === "user" ? "user" : "assistant",
       content: String(m.text ?? "").slice(0, 1000),

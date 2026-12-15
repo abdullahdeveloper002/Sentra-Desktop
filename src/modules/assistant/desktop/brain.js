@@ -34,7 +34,11 @@ async function runPlan(steps, actions) {
 
 async function handle({ text, history, services, actions }) {
   const said = String(text || "").slice(0, 1000);
-  const plan = rules.plan(said, { routines: services.routines.list(), shortcuts: services.apps.shortcuts() });
+  const plan = rules.plan(said, {
+    routines: services.routines.list(),
+    shortcuts: services.apps.shortcuts(),
+    chromeProfiles: services.apps.chromeProfiles(),
+  });
   if (plan) return { ...(await runPlan(plan.steps, actions)), source: "rules" };
 
   const answer = await ai.ask({ text: said, history, services, actions });

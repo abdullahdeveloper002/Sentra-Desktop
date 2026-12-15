@@ -1,14 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Monitor, Sun, Moon } from "lucide-react";
-import Dropdown from "@/shared/components/Dropdown";
-
-const THEMES = [
-  { value: "system", label: "Same as Windows", Icon: Monitor },
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
-];
+import { useEffect } from "react";
+import { Sun, Moon } from "lucide-react";
+import { useAppearance } from "@/shared/appearance";
 
 // The window's minimize / maximize / close buttons take the colours of our bar.
 function paintTitleBar() {
@@ -18,17 +12,11 @@ function paintTitleBar() {
   window.pc?.setTitleBar({ color: style.backgroundColor, symbolColor: style.color });
 }
 
-// Theme menu. The choice is remembered.
+// One click switches between light and dark. The choice is remembered.
 export default function ThemeButton() {
-  const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem("theme");
-    return THEMES.some((t) => t.value === saved) ? saved : "system";
-  });
+  const { theme, setTheme } = useAppearance();
 
   useEffect(() => {
-    if (theme === "system") delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = theme;
-    localStorage.setItem("theme", theme);
     paintTitleBar();
 
     const windows = window.matchMedia("(prefers-color-scheme: dark)");
@@ -36,6 +24,11 @@ export default function ThemeButton() {
     return () => windows.removeEventListener("change", paintTitleBar);
   }, [theme]);
 
-  const { Icon, label } = THEMES.find((t) => t.value === theme);
-  return <Dropdown value={theme} options={THEMES} onChange={setTheme} label={`Theme: ${label}`} tip="Theme" trigger={<Icon size={16} />} />;
+  const next = theme === "dark" ? "light" : "dark";
+  const Icon = theme === "dark" ? Moon : Sun;
+  return (
+    <button type="button" className="btn icon" aria-label={`Switch to ${next} theme`} data-tip={`Switch to ${next} theme`} onClick={() => setTheme(next)}>
+      <Icon size={16} />
+    </button>
+  );
 }

@@ -9,6 +9,7 @@
 //   { control: "quiet" }                 stop talking
 
 const { humanizeSeconds } = require("../../../shared/desktop/time");
+const { findProfile, wantsNewWindow } = require("../../apps/desktop/chrome");
 
 // ---------- names the user can say ----------
 
@@ -266,9 +267,26 @@ function matchCustom(text, { routines = [], shortcuts = [] } = {}) {
   return null;
 }
 
+// "open chrome new window of <profile>", "open <profile> profile chrome" ...
+// The profile names come from Chrome itself (custom.chromeProfiles).
+function matchChrome(text, { chromeProfiles = [] } = {}) {
+  if (!/^(?:open|launch|start|run|bring up|show me|switch to|go to)\b/.test(text)) return null;
+  if (!/\b(?:chrome|profile)\b/.test(text)) return null;
+  const profile = findProfile(text, chromeProfiles);
+  const fresh = wantsNewWindow(text);
+  if (!profile && /\bprofile\b/.test(text) && chromeProfiles.length) {
+    return { say: `I can't find that Chrome profile. You have ${chromeProfiles.map((p) => p.name).join(", ")}.` };
+  }
+  if (!profile && !(fresh && /\bchrome\b/.test(text))) return null;
+  const value = `${profile ? profile.name : ""}${fresh ? "|new" : ""}`;
+  return act("chrome", value, `Opening ${fresh ? "a new Chrome window" : "Chrome"}${profile ? ` with the ${profile.name} profile` : ""}.`);
+}
+
 function matchOne(text, custom) {
   const own = matchCustom(text, custom);
   if (own) return own;
+  const chrome = matchChrome(text, custom);
+  if (chrome) return chrome;
   for (const { re, build } of RULES) {
     const m = text.match(re);
     if (m) return build(m);
@@ -277,7 +295,7 @@ function matchOne(text, custom) {
 }
 
 // The main entry: returns { steps } or null when no rule understood the sentence.
-// `custom` is { routines, shortcuts }, so their names can be said too.
+// `custom` is { routines, shortcuts, chromeProfiles }, so their names can be said too.
 function plan(raw, custom) {
   const text = clean(raw);
   if (!text) return /jarvis/i.test(String(raw)) ? { steps: [{ info: "greeting" }] } : null;

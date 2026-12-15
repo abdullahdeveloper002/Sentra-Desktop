@@ -34,6 +34,11 @@ function question(type, value, names = {}) {
       return q(`Open “${names.shortcut?.(value) ?? "this shortcut"}”?`);
     case "launch":
       return q(`Open ${title(v)}?`);
+    case "chrome": {
+      const [name, flag] = value.split("|");
+      const window = flag === "new" ? "a new Chrome window" : "Chrome";
+      return q(name.trim() ? `Open ${window} with the “${name.trim()}” profile?` : `Open ${window}?`);
+    }
     case "folder":
       return q(`Open your ${title(v)} folder?`);
     case "website":

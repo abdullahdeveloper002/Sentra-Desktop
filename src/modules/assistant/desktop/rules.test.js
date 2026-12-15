@@ -151,3 +151,29 @@ test("Windows settings by voice", () => {
   assert.equal(run("turn off the computer"), "power:shutdown");
 });
 
+
+// ---------- Chrome profiles ----------
+test("Chrome profiles: opening one by name, in any order of words", () => {
+  const chromeProfiles = [
+    { dir: "Default", name: "Your Chrome" },
+    { dir: "Profile 1", name: "Work" },
+    { dir: "Profile 2", name: "Kiro" },
+    { dir: "Profile 4", name: "Hamza Yaqoob" },
+  ];
+  const go = (text) => plan(text, { chromeProfiles })?.steps.map(show).join(" + ") ?? null;
+
+  assert.equal(go("open chrome new window of kiro"), "chrome:Kiro|new");
+  assert.equal(go("open kiro profile chrome"), "chrome:Kiro");
+  assert.equal(go("Jarvis, open chrome with my work profile"), "chrome:Work");
+  assert.equal(go("open hamza yaqoob in chrome"), "chrome:Hamza Yaqoob");
+  assert.equal(go("open the kyro profile in chrome"), "chrome:Kiro", "one wrong letter from speech recognition is fine");
+  assert.equal(go("launch chrome profile default"), "chrome:Your Chrome");
+  assert.equal(go("open a new chrome window"), "chrome:|new");
+  assert.equal(go("open chrome"), "launch:chrome", "plain Chrome is unchanged");
+  assert.equal(go("open notepad"), "launch:notepad");
+  assert.equal(go("open work folder in chrome and open notepad"), "chrome:Work + launch:notepad");
+  assert.equal(go("open kiro"), "say", "a name alone is not enough: it could be anything");
+  assert.equal(go("open chrome profile bob"), "say", "an unknown profile is not guessed");
+  assert.match(plan("open chrome profile bob", { chromeProfiles }).steps[0].say, /Work, Kiro/);
+  assert.equal(plan("open kiro profile chrome")?.steps[0].say?.length > 0, true, "with no profile list it says it can't");
+});

@@ -1,8 +1,12 @@
 // Apps module (PC side): open programs, folders, websites and web searches.
 
 const { app, shell } = require("electron");
+const { spawn } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
 const { run, ok, fail } = require("../../../shared/desktop/shell");
 const makeShortcuts = require("./shortcuts");
+const { parseProfiles, parseTarget } = require("./chrome");
 
 const APPS = {
   notepad: "notepad.exe", calculator: "calc.exe", explorer: "explorer.exe", terminal: "wt.exe",
@@ -35,6 +39,53 @@ module.exports = function appsModule({ emit }) {
     }
   }
 
+  // ---- Chrome and its profiles ----
+  const chromeFile = () =>
+    [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], process.env.LOCALAPPDATA]
+      .filter(Boolean)
+      .map((base) => path.join(base, "Google", "Chrome", "Application", "chrome.exe"))
+      .find((file) => fs.existsSync(file));
+
+  let profileCache = { at: 0, list: [] };
+  function chromeProfiles() {
+    if (Date.now() - profileCache.at < 10000) return profileCache.list;
+    let list = [];
+    try {
+      const file = path.join(process.env.LOCALAPPDATA || "", "Google", "Chrome", "User Data", "Local State");
+      list = parseProfiles(JSON.parse(fs.readFileSync(file, "utf8")));
+    } catch {
+      // Chrome is not installed, or has never been opened
+    }
+    profileCache = { at: Date.now(), list };
+    return list;
+  }
+
+  // value: "Profile name", "Profile name|new" (a new window) or "|new" (no profile)
+  async function openChrome(value) {
+    const { name, newWindow } = parseTarget(value);
+    const exe = chromeFile();
+    if (!exe) return fail("Chrome does not seem to be installed");
+    let profile = null;
+    if (name) {
+      // only a profile that is really in Chrome's own list can be opened
+      profile = chromeProfiles().find((p) => p.name.toLowerCase() === name.toLowerCase() || p.dir.toLowerCase() === name.toLowerCase());
+      if (!profile) return fail(`I can't find a Chrome profile called ${name}`);
+    }
+    // "start" shows the window in front, like double-clicking Chrome. The folder name is
+    // only ever "Default" or "Profile <number>" (see parseProfiles), so quoting it is safe.
+    const line = ["/c", "start", '""', `"${exe}"`];
+    if (profile) line.push(`--profile-directory="${profile.dir}"`);
+    if (newWindow) line.push("--new-window");
+    try {
+      const child = spawn("cmd.exe", line, { detached: true, stdio: "ignore", windowsHide: true, windowsVerbatimArguments: true });
+      child.on("error", () => {});
+      child.unref();
+      return ok({ profile: profile?.name });
+    } catch {
+      return fail("Chrome could not be opened");
+    }
+  }
+
   async function openFolder(name) {
     if (!FOLDERS.includes(name)) return fail("Unknown folder");
     const error = await shell.openPath(app.getPath(name));
@@ -64,7 +115,7 @@ module.exports = function appsModule({ emit }) {
 
   return {
     api: {
-      launch, openFolder, openWebsite, search, ids: Object.keys(APPS),
+      launch, openFolder, openWebsite, search, ids: Object.keys(APPS), chromeProfiles, openChrome,
       shortcuts: shortcuts.list, openShortcut: shortcuts.open,
     },
     handlers: { "pc:launch": launch, ...shortcuts.handlers },

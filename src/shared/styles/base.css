@@ -32,6 +32,35 @@
   --font: "Poppins", system-ui, sans-serif;
 }
 
+/* Accent colours (Settings → This app). Each one changes only the four brand colours
+   (and the second chart line where it would look like the accent). Green is the default above. */
+:root[data-accent="teal"] {
+  --brand: light-dark(#0f7a80, #2aa7af); --brand-strong: light-dark(#0a5e63, #6fd3d9);
+  --brand-tint: light-dark(#dff1f2, #173032); --on-brand: light-dark(#ffffff, #041314);
+}
+:root[data-accent="blue"] {
+  --brand: light-dark(#2f6bd9, #4a8bf0); --brand-strong: light-dark(#2150ad, #8db8fa);
+  --brand-tint: light-dark(#e5edfb, #1b2a45); --on-brand: light-dark(#ffffff, #06101f);
+  --series-2: light-dark(#c9731a, #e3a44a);
+}
+:root[data-accent="violet"] {
+  --brand: light-dark(#6a58d6, #8a7bea); --brand-strong: light-dark(#503fa8, #b9aff6);
+  --brand-tint: light-dark(#ece9fa, #2a2545); --on-brand: light-dark(#ffffff, #0d0a1f);
+  --series-2: light-dark(#1f8f82, #4fc3b0);
+}
+:root[data-accent="rose"] {
+  --brand: light-dark(#c93a72, #e8689a); --brand-strong: light-dark(#9f2757, #f5a3c2);
+  --brand-tint: light-dark(#fae6ee, #3a1e2b); --on-brand: light-dark(#ffffff, #1f0712);
+}
+:root[data-accent="orange"] {
+  --brand: light-dark(#b4580a, #e08a3c); --brand-strong: light-dark(#8a4307, #f3b97f);
+  --brand-tint: light-dark(#fcecdb, #36240f); --on-brand: light-dark(#ffffff, #1c0f02);
+}
+:root[data-accent="graphite"] {
+  --brand: light-dark(#4a5361, #a0a9b8); --brand-strong: light-dark(#2a313c, #d3d9e3);
+  --brand-tint: light-dark(#e8ebef, #2a2d33); --on-brand: light-dark(#ffffff, #101216);
+}
+
 /* the theme button overrides the Windows setting */
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }

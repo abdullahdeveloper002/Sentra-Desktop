@@ -23,6 +23,15 @@ contextBridge.exposeInMainWorld("pc", {
   startListening: call("pc:voice:start"),
   stopListening: call("pc:voice:stop"),
 
+  // the better voice: Whisper listens, Piper speaks (downloaded once)
+  voicePackStatus: call("pc:voicepack:status"),
+  installVoicePack: call("pc:voicepack:install"),
+  cancelVoicePack: call("pc:voicepack:cancel"),
+  removeVoicePack: call("pc:voicepack:remove"),
+  transcribe: call("pc:stt:transcribe"),
+  speakText: call("pc:tts:speak"),
+  warmVoice: call("pc:tts:warm"),
+
   // timers and "later"
   listTimers: call("pc:timers:list"),
   startTimer: call("pc:timers:start"),

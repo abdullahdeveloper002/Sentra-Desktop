@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import "@/modules/settings/settings.css";
 import Switch from "@/shared/components/Switch";
 import Dropdown from "@/shared/components/Dropdown";
 import WindowsSettings from "@/modules/system/components/WindowsSettings";
+import { ACCENTS } from "@/shared/accents";
+import { useAppearance } from "@/shared/appearance";
 
 const TABS = [["windows", "Windows"], ["app", "This app"]];
 const percents = (list) => list.map((v) => ({ value: v, label: `${v}%` }));
@@ -21,6 +24,45 @@ function Row({ title, text, children }) {
   );
 }
 
+const THEME_CHOICES = [["light", "Light"], ["dark", "Dark"]];
+
+// light or dark, and the accent colour: they change at once and are remembered
+function Appearance() {
+  const { theme, accent, setTheme, setAccent } = useAppearance();
+  return (
+    <>
+      <h2 className="group-title">Appearance</h2>
+      <section className="card rows">
+        <Row title="Theme" text="Light or dark.">
+          <div className="segmented" role="group" aria-label="Theme">
+            {THEME_CHOICES.map(([value, label]) => (
+              <button key={value} className={theme === value ? "active" : ""} aria-pressed={theme === value} onClick={() => setTheme(value)}>{label}</button>
+            ))}
+          </div>
+        </Row>
+        <Row title="Accent colour" text="Buttons, switches, highlights, charts and the logo.">
+          <div className="swatches" role="radiogroup" aria-label="Accent colour">
+            {ACCENTS.map((a) => (
+              <button
+                key={a.id}
+                role="radio"
+                aria-checked={accent === a.id}
+                aria-label={a.name}
+                data-tip={a.name}
+                className={"swatch" + (accent === a.id ? " on" : "")}
+                style={{ "--swatch": `light-dark(${a.light}, ${a.dark})` }}
+                onClick={() => setAccent(a.id)}
+              >
+                {accent === a.id && <Check size={14} strokeWidth={3} />}
+              </button>
+            ))}
+          </div>
+        </Row>
+      </section>
+    </>
+  );
+}
+
 // when this app asks first, how it starts and when it speaks up
 function AppSettings({ pc, notify }) {
   const [settings, setSettings] = useState(null);
@@ -31,9 +73,13 @@ function AppSettings({ pc, notify }) {
   }, [pc]);
 
   async function change(patch) {
-    const r = await pc.setSettings(patch);
-    if (r.ok) setSettings(r.settings);
-    else notify(r.error, true);
+    try {
+      const r = await pc.setSettings(patch);
+      if (r.ok) setSettings(r.settings);
+      else notify(r.error, true);
+    } catch {
+      notify("Close the app completely and open it again to finish updating.", true);
+    }
   }
 
   if (failed) return <p className="muted small">Close the app completely and open it again to finish updating.</p>;
@@ -84,6 +130,13 @@ function AppSettings({ pc, notify }) {
 
 export default function Settings({ pc, notify, onNavigate }) {
   const [tab, setTab] = useState(() => (localStorage.getItem("settings.tab") === "app" ? "app" : "windows"));
+  // each tab loads once and then stays, so changing tabs never reads from Windows again
+  const [seen, setSeen] = useState(() => new Set([tab]));
+  const pick = (value) => {
+    localStorage.setItem("settings.tab", value);
+    setSeen((s) => new Set(s).add(value));
+    setTab(value);
+  };
 
   return (
     <div className="page settings">
@@ -93,17 +146,24 @@ export default function Settings({ pc, notify, onNavigate }) {
             key={value}
             className={tab === value ? "active" : ""}
             aria-pressed={tab === value}
-            onClick={() => {
-              localStorage.setItem("settings.tab", value);
-              setTab(value);
-            }}
+            onClick={() => pick(value)}
           >
             {label}
           </button>
         ))}
       </div>
 
-      {tab === "windows" ? <WindowsSettings pc={pc} notify={notify} onNavigate={onNavigate} /> : <AppSettings pc={pc} notify={notify} />}
+      {seen.has("windows") && (
+        <div className="pane" hidden={tab !== "windows"}>
+          <WindowsSettings pc={pc} notify={notify} onNavigate={onNavigate} />
+        </div>
+      )}
+      {seen.has("app") && (
+        <div className="pane" hidden={tab !== "app"}>
+          <Appearance />
+          <AppSettings pc={pc} notify={notify} />
+        </div>
+      )}
     </div>
   );
 }

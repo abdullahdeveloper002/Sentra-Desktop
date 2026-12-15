@@ -76,6 +76,10 @@ function createActions({ services, emit, confirm }) {
         return { label: "Empty Recycle Bin", ...(await controls.emptyRecycleBin()) };
       case "launch":
         return { label: `Open ${lower}`, ...(await apps.launch(lower)) };
+      case "chrome": {
+        const result = await apps.openChrome(value);
+        return { label: result.profile ? `Open Chrome (${result.profile})` : "Open Chrome", ...result };
+      }
       case "folder":
         return { label: `Open ${lower} folder`, ...(await apps.openFolder(lower)) };
       case "website":

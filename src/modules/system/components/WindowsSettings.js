@@ -26,20 +26,23 @@ const CHOICES = [1, 2, 3, 5, 10, 15, 30, 45, 60, 120, 180, 300, 0];
 // One part of the page: it loads on its own, so a slow part doesn't hold up the rest.
 function useSection(load) {
   const [state, setState] = useState({ data: null, error: "" });
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (again = true) => {
     try {
       const r = await load();
-      setState(r.ok ? { data: r, error: "" } : { data: null, error: r.error });
+      if (r.ok) return setState({ data: r, error: "" });
+      // Windows can be busy for a moment: try once more, and keep what we already showed
+      if (again) return window.setTimeout(() => reload(false), 1500);
+      setState((s) => (s.data ? s : { data: null, error: r.error }));
     } catch (err) {
       const old = /No handler registered|not a function/.test(err.message);
-      setState({ data: null, error: old ? "Close the app completely and open it again to finish updating." : "This could not be read." });
+      setState((s) => (s.data && !old ? s : { data: null, error: old ? "Close the app completely and open it again to finish updating." : "This could not be read." }));
     }
   }, []);
   useEffect(() => {
     reload();
   }, [reload]);
   const patch = (change) => setState((s) => ({ ...s, data: { ...s.data, ...change } }));
-  return { ...state, reload, patch };
+  return { ...state, reload: () => reload(), patch };
 }
 
 function Section({ title, section, children }) {

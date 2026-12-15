@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp, Mic, MicOff, Volume2, Square, AudioLines, Play, Check, X,
   Activity, Timer, Camera, StickyNote, AppWindow, HelpCircle, ShieldCheck,
-  VolumeX, Zap, SlidersHorizontal,
+  VolumeX, Zap, SlidersHorizontal, Download, Trash2, Eraser,
 } from "lucide-react";
 import { useJarvis } from "@/modules/assistant/components/JarvisProvider";
 import Slider from "@/shared/components/Slider";
@@ -30,6 +30,7 @@ const CHIPS = [
 function stateOf(j) {
   if (j.speaking) return { orb: "speaking", title: "Speaking", hint: "Jarvis is replying." };
   if (j.busy) return { orb: "thinking", title: "Working on it", hint: "One moment." };
+  if (j.transcribing) return { orb: "thinking", title: "Understanding", hint: "One moment." };
   if (j.listen === "starting") return { orb: "thinking", title: "Starting microphone", hint: "This takes a few seconds." };
   if (j.listen === "listening") {
     return {
@@ -41,6 +42,51 @@ function stateOf(j) {
   return { orb: "idle", title: "How can I help?", hint: "Press the circle or Ctrl + Alt + J to talk, or type below." };
 }
 
+// Whisper (listens) and Piper (speaks): a one-time download, then it works offline.
+function NaturalVoice({ j }) {
+  const { pack } = j;
+  if (!pack) return null; // an app that is only half updated has nothing to show
+  const size = `${pack.megabytes} MB`;
+
+  if (pack.installing) {
+    return (
+      <div className="setting">
+        <span className="label">Natural voice</span>
+        <div className="meter" role="progressbar" aria-valuenow={pack.percent} aria-valuemin={0} aria-valuemax={100}><div style={{ width: `${pack.percent}%` }} /></div>
+        <div className="pack-line">
+          <span className="muted small">{pack.label || "Starting"} · {pack.percent}%</span>
+          <button className="btn small" onClick={j.cancelPack}>Cancel</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!pack.installed) {
+    return (
+      <div className="setting">
+        <span className="label">Natural voice</span>
+        <p className="muted small">Jarvis understands you better and speaks like a person. One download of {size}, then it works offline.</p>
+        {pack.error && <p className="notice">{pack.error}</p>}
+        <button className="btn small primary" onClick={j.installPack}><Download size={13} /> {pack.error ? "Try again" : `Download (${size})`}</button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="setting">
+      <div className="setting row">
+        <span className="label">Natural voice</span>
+        <button className="switch" role="switch" aria-checked={j.better} aria-label="Natural voice" onClick={() => j.setBetter(!j.better)} />
+      </div>
+      {j.better && j.betterProblem && <p className="notice">{j.betterProblem}</p>}
+      <div className="pack-line">
+        <span className="muted small">{j.better ? "Whisper listens, Piper speaks." : "Off: the Windows voice is used."}</span>
+        <button className="btn small ghost" onClick={j.removePack} data-tip={`Frees ${size}`}><Trash2 size={12} /> Remove</button>
+      </div>
+    </div>
+  );
+}
+
 // The assistant screen: one big voice circle in the middle, a text box under it.
 // Voice settings live in a small panel that opens from the button at the top right.
 export default function Jarvis({ ai }) {
@@ -48,6 +94,8 @@ export default function Jarvis({ ai }) {
   const [input, setInput] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const endRef = useRef(null);
+  const gearRef = useRef(null);
+  const drawerRef = useRef(null);
   const fresh = j.messages.length === 1; // only the welcome so far
 
   useEffect(() => {
@@ -57,8 +105,17 @@ export default function Jarvis({ ai }) {
   useEffect(() => {
     if (!settingsOpen) return;
     const onKey = (e) => e.key === "Escape" && setSettingsOpen(false);
+    // a click anywhere else closes the panel (the button itself toggles it)
+    const onPointer = (e) => {
+      if (drawerRef.current?.contains(e.target) || gearRef.current?.contains(e.target)) return;
+      setSettingsOpen(false);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
   }, [settingsOpen]);
 
   const state = stateOf(j);
@@ -76,6 +133,7 @@ export default function Jarvis({ ai }) {
   return (
     <div className={"page fill assistant " + (fresh ? "fresh" : "talking")}>
       <button
+        ref={gearRef}
         className={"btn ghost icon assist-gear" + (settingsOpen ? " open" : "")}
         onClick={() => setSettingsOpen((v) => !v)}
         aria-label="Voice settings"
@@ -86,7 +144,7 @@ export default function Jarvis({ ai }) {
       </button>
 
       {settingsOpen && (
-        <aside className="card voice-drawer" aria-label="Voice settings">
+        <aside ref={drawerRef} className="card voice-drawer" aria-label="Voice settings">
           <div className="voice-settings">
             <div className="setting">
               <span className="label">Respond to</span>
@@ -101,15 +159,21 @@ export default function Jarvis({ ai }) {
               <button className="switch" role="switch" aria-checked={j.speakOn} aria-label="Spoken replies" onClick={() => j.setSpeakOn(!j.speakOn)} />
             </div>
 
+            <NaturalVoice j={j} />
+
             <div className="setting">
               <span className="label">Voice</span>
               <div className="voice-pick">
-                <Dropdown
-                  label="Voice"
-                  value={j.voiceName}
-                  onChange={j.setVoiceName}
-                  options={[{ value: "", label: "Automatic" }, ...j.voices.map((v) => ({ value: v.name, label: v.name.replace("Microsoft ", "").split(" - ")[0] }))]}
-                />
+                {j.useBetter ? (
+                  <span className="field-text">Alan · British</span>
+                ) : (
+                  <Dropdown
+                    label="Voice"
+                    value={j.voiceName}
+                    onChange={j.setVoiceName}
+                    options={[{ value: "", label: "Automatic" }, ...j.voices.map((v) => ({ value: v.name, label: v.name.replace("Microsoft ", "").split(" - ")[0] }))]}
+                  />
+                )}
                 <button className="btn icon" data-tip="Test voice" aria-label="Test voice" onClick={() => j.speak("At your service. All systems are ready.")}>
                   <Play size={14} />
                 </button>
@@ -121,6 +185,17 @@ export default function Jarvis({ ai }) {
               <Slider min={0.7} max={1.5} step={0.01} value={j.rate} onChange={j.setRate} label="Speaking speed" />
             </div>
           </div>
+
+          <button
+            className="btn small clear-chat"
+            disabled={fresh || j.busy}
+            onClick={() => {
+              j.clearChat();
+              setSettingsOpen(false);
+            }}
+          >
+            <Eraser size={13} /> Clear chat
+          </button>
 
           <p className="voice-foot" data-tip={smart ? undefined : "Install Ollama if you want Jarvis to chat freely"}>
             <ShieldCheck size={13} />
