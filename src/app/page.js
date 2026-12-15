@@ -45,6 +45,11 @@ export default function Home() {
   const [narrow, setNarrow] = useState(false); // small window: always collapsed
 
   useEffect(() => {
+    // the assistant screen comes first, so the menu starts as a slim icon rail (once)
+    if (!localStorage.getItem("railByDefault")) {
+      localStorage.setItem("railByDefault", "1");
+      localStorage.setItem("sidebar", "collapsed");
+    }
     setCollapsed(localStorage.getItem("sidebar") === "collapsed");
     const small = window.matchMedia("(max-width: 56rem)");
     const check = () => setNarrow(small.matches);

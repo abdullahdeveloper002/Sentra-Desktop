@@ -74,6 +74,7 @@ export default function Dropdown({ value, options, onChange, label, trigger, tip
       choose(options[active]);
     } else if (e.key === "Escape") {
       e.preventDefault();
+      e.nativeEvent.stopImmediatePropagation(); // close the list only, not the panel it sits in
       hide();
     } else if (e.key === "Tab") {
       hide(false);
